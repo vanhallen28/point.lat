@@ -1,5 +1,21 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, type Page } from '@playwright/test'
+import { expect, type APIRequestContext, type Page } from '@playwright/test'
+
+/**
+ * Masuk lewat API dan memastikan sesinya tersimpan. Payload menyimpan sesi di baris pengguna dengan baca lalu tulis
+ * (`addSessionToUser`), jadi dua login akun yang sama dari worker berbeda pada saat bersamaan bisa saling menimpa dan
+ * salah satu sesi hilang: halaman admin lalu menampilkan form masuk (E2E v1.7.0 dengan dua worker). Sesi dicek
+ * setelah jeda yang lebih lama dari satu login, lalu login diulang bila hilang.
+ */
+export async function masuk(request: APIRequestContext, akun: { email: string; password: string }): Promise<void> {
+  for (let percobaan = 0; percobaan < 5; percobaan++) {
+    expect((await request.post('/api/pengguna/login', { data: akun })).ok(), 'login E2E').toBe(true)
+    await new Promise((selesai) => setTimeout(selesai, 500))
+    const saya = (await (await request.get('/api/pengguna/me')).json()) as { user?: unknown }
+    if (saya.user) return
+  }
+  throw new Error(`Sesi ${akun.email} hilang lima kali berturut-turut.`)
+}
 
 /** Aturan axe untuk WCAG 2.2 AA (spesifikasi §14). */
 const TAG_WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']

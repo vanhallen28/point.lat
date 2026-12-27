@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type Page } from '@playwright/test'
 
-import { cegatCloudinary, periksaAxe, periksaTanpaGeserHorizontal } from './bantu'
+import { cegatCloudinary, masuk, periksaAxe, periksaTanpaGeserHorizontal } from './bantu'
 import { ADMIN_E2E, JUDUL_PANDUAN, SLUG, UA_PEMBACA } from './data'
 
 type Kiriman = { p: string; r: string; s: string }
@@ -62,7 +62,7 @@ async function bukaAdmin(browser: Browser, lebar = 1512) {
   const konteks = await browser.newContext({ viewport: { width: lebar, height: 1000 } })
   const page = await konteks.newPage()
   await cegatCloudinary(page)
-  await page.request.post('/api/pengguna/login', { data: ADMIN_E2E })
+  await masuk(page.request, ADMIN_E2E)
   return { page, tutup: () => konteks.close() }
 }
 

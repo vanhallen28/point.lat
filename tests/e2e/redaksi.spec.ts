@@ -1,6 +1,6 @@
 import { expect, test, type Browser } from '@playwright/test'
 
-import { cegatCloudinary, periksaAxe, periksaTanpaGeserHorizontal } from './bantu'
+import { cegatCloudinary, masuk, periksaAxe, periksaTanpaGeserHorizontal } from './bantu'
 import { ADMIN_E2E, UKURAN_LAYAR } from './data'
 
 /** Halaman admin dengan tema tertentu (cookie `payload-theme`), sudah masuk sebagai `akun`. */
@@ -9,7 +9,7 @@ async function bukaAdmin(browser: Browser, akun: { email: string; password: stri
   await konteks.addCookies([{ name: 'payload-theme', value: tema, domain: 'localhost', path: '/' }])
   const page = await konteks.newPage()
   await cegatCloudinary(page)
-  await page.request.post('/api/pengguna/login', { data: akun })
+  await masuk(page.request, akun)
   return { page, tutup: () => konteks.close() }
 }
 

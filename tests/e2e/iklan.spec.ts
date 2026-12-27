@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test'
 
-import { cegatCloudinary, cegatIklan, periksaAxe, periksaTanpaGeserHorizontal } from './bantu'
+import { cegatCloudinary, cegatIklan, masuk, periksaAxe, periksaTanpaGeserHorizontal } from './bantu'
 import { ADMIN_E2E, ADS_TXT_E2E, PENERBIT_E2E, SLUG, UKURAN_LAYAR } from './data'
 
 const DITOLAK = { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied' }
@@ -354,7 +354,7 @@ async function bukaAdmin(browser: Browser, tema: 'light' | 'dark' = 'light', leb
   await konteks.addCookies([{ name: 'payload-theme', value: tema, domain: 'localhost', path: '/' }])
   const page = await konteks.newPage()
   await cegatCloudinary(page)
-  await page.request.post('/api/pengguna/login', { data: ADMIN_E2E })
+  await masuk(page.request, ADMIN_E2E)
   return { page, tutup: () => konteks.close() }
 }
 
