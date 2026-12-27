@@ -1,0 +1,47 @@
+/*
+ * Halaman pratinjau admin (spesifikasi §29). Teks bertanda `data-sunting` bergaris putus-putus saat penyunting aktif
+ * (di dalam bingkai Pratinjau langsung admin); teks yang sedang diketik bergaris penuh. Gaya situs lainnya sama dengan
+ * halaman publik.
+ */
+html[data-sunting-aktif] [data-sunting] {
+  outline: var(--garis-tipis) dashed var(--teks-sekunder);
+  outline-offset: 3px;
+  cursor: text;
+}
+
+html[data-sunting-aktif] [data-sunting]:hover,
+html[data-sunting-aktif] [data-sunting]:focus-visible {
+  outline: var(--fokus-tebal) dashed var(--fokus);
+}
+
+html[data-sunting-aktif] [data-sunting][data-menyunting] {
+  outline: var(--fokus-tebal) solid var(--fokus);
+  background: var(--latar);
+  color: var(--teks);
+}
+
+html[data-sunting-aktif] [data-sunting][data-menyimpan] {
+  opacity: 0.6;
+}
+
+.pratinjau-bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: grid;
+  gap: var(--ruang-1);
+  padding: var(--ruang-2) var(--ruang-4);
+  border-bottom: var(--garis-tebal) solid var(--garis);
+  background: var(--latar-terbalik);
+  color: var(--teks-terbalik);
+  font-size: var(--teks-label);
+  line-height: 1.4;
+}
+
+.pratinjau-bar-judul {
+  font-weight: 700;
+}
+
+.pratinjau-newsletter {
+  padding-top: var(--ruang-6);
+}

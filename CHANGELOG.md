@@ -8,6 +8,18 @@ Setiap pembaruan yang dikirim ke pemilik punya nomor versi `vX.Y.Z`, dipakai di 
 
 Versi yang terpasang di komputer: jalankan `git describe --tags` di folder proyek. Versi yang jalan di Vercel: lihat commit deploy di Deployments, sama dengan commit tag versinya.
 
+## v1.9.0 (27 Desember 2026)
+
+**Pratinjau langsung** di menu Tampilan: Beranda, Header, Footer, Newsletter, dan Iklan & Ads.
+
+- **Pratinjau di samping form:** tekan **Pratinjau langsung** di kanan atas. Situs tampil di sebelah form, dengan pilihan ukuran HP, Tablet, dan Laptop. Pilihan ini diingat, jadi lain kali pratinjau langsung terbuka.
+- **Ketikan di form langsung terlihat** di pratinjau tanpa perlu menyimpan dulu.
+- **Ubah teks langsung di pratinjau:** teks bergaris putus-putus bisa diklik lalu diketik. **Enter** menyimpan dan langsung tampil di situs, **Esc** membatalkan. Contohnya judul dan subjudul beranda, judul blok, label menu dan tombol Tools, tautan dan hak cipta footer, judul dan deskripsi newsletter, serta judul dan isi banner cookie.
+- **Beranda langsung terbit:** suntingan di pratinjau Beranda menerbitkan beranda, termasuk perubahan lain di form yang belum disimpan.
+- Pratinjau hanya bisa dibuka admin yang masuk, tidak diindeks Google, dan tidak memuat iklan, pixel, atau statistik kunjungan.
+- Perbaikan tes: login admin E2E dari dua worker tidak lagi saling menghapus sesi.
+- Tanpa migrasi database dan tanpa dependensi baru.
+
 ## v1.8.0 (27 Desember 2026)
 
 Kalkulator ketujuh: **Gaji PNS** di `/tools/gaji-pns`.

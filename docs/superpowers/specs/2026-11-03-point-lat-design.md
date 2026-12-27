@@ -22,6 +22,7 @@
 | 2026-11-10 | v1.6.0 | Otomasi artikel: AI mengusulkan topik, pemilik menyetujui, AI menulis draf lengkap dengan kartu sampul, pemilik mereview, lalu draf terbit sendiri di slot jadwal pilihan pemilik dan dikabarkan ke mesin pencari. Cron Vercel menjadi enam jadwal terbit dan lima jadwal otomasi sehari (§27, permintaan pemilik) |
 | 2026-12-27 | v1.7.0 | Panel Iklan & Ads seperti contoh pemilik: saklar utama, pixel dan tag Google (Analytics, Tag Manager, Ads), Meta, TikTok, dan platform lain cukup dengan ID, Kode khusus (pengganti Kode sematan), event konversi, verifikasi domain, teks banner persetujuan, Google AdSense, banner sponsor, dan halaman Laporan tayangan, klik, dan konversi yang dihitung situs sendiri (§28, permintaan pemilik) |
 | 2026-12-27 | v1.8.0 | Kalkulator Gaji PNS (`gaji-pns`) sebagai tools ketujuh, terbit lewat migrasi, dan rumus dimuat per kalkulator di browser (permintaan pemilik). Pratinjau langsung yang semula direncanakan untuk v1.8.0 pindah ke versi berikutnya |
+| 2026-12-27 | v1.9.0 | Pratinjau langsung di lima global Tampilan (Beranda, Header, Footer, Newsletter, Iklan & Ads): situs tampil di samping form, ketikan di form langsung terlihat, dan teks di pratinjau bisa diklik lalu diketik; Enter menyimpan dan menerbitkan, jadi perubahan langsung tampil di situs (§29, permintaan pemilik) |
 
 ---
 
@@ -1008,7 +1009,7 @@ Tombol berjalan di server setelah respons (pola aksi admin §23) dan menanyakan 
 
 ## 28. Panel Iklan & Ads (v1.7.0)
 
-Permintaan pemilik 27 Desember 2026 (dengan tangkapan layar panel "Iklan & Ads" titikkembali.id): "buatkan di dashboard admin panel iklan dan ads, seperti gambar yang saya kirimkan", lalu pratinjau langsung yang bisa disunting di menu Tampilan. Pemilik memilih dikirim bertahap (v1.7.0 panel ini, v1.8.0 pratinjau langsung), Laporan dari data situs sendiri, dan pembaruan langsung di repo GitHub dan Vercel oleh sesi Claude.
+Permintaan pemilik 27 Desember 2026 (dengan tangkapan layar panel "Iklan & Ads" titikkembali.id): "buatkan di dashboard admin panel iklan dan ads, seperti gambar yang saya kirimkan", lalu pratinjau langsung yang bisa disunting di menu Tampilan. Pemilik memilih dikirim bertahap (v1.7.0 panel ini, lalu pratinjau langsung di §29, v1.9.0), Laporan dari data situs sendiri, dan pembaruan langsung di repo GitHub dan Vercel oleh sesi Claude.
 
 Rencana implementasi: `docs/superpowers/plans/2026-12-27-rencana-14-iklan-ads.md`.
 
@@ -1046,6 +1047,47 @@ Rencana implementasi: `docs/superpowers/plans/2026-12-27-rencana-14-iklan-ads.md
 - Migrasi `iklan_ads` hanya menambah kolom dan tabel, menyalin Kode sematan dan kode verifikasi lama, dan mencabut hak Data API dari tabel dan sequence baru. Tabel dan kolom lama dihapus di rilis berikutnya.
 - Cache `muatIklan` berkunci versi baru (`v1.7`), karena bentuk datanya berubah dan cache data Vercel bertahan antardeploy.
 - Tim Vercel pemilik terbaca berpaket Pro (27 Desember 2026), jadi iklan komersial tidak lagi terhalang Fair Use Hobby; jadwal cron tidak diubah.
+
+## 29. Pratinjau langsung menu Tampilan (v1.9.0)
+
+Lanjutan permintaan pemilik 27 Desember 2026: "di bagian tampilan disana lengkap dengan tampilan live preview di masing masing halaman nya dan di live preview bisa di rubah langsung isi content nya". Pilihan pemilik: suntingan di pratinjau **langsung tampil** (disimpan dan diterbitkan, tanpa langkah draf). Pemilik menjawab "ya jalankan" setelah v1.7.0. Nomor versinya v1.9.0 karena v1.8.0 sudah dipakai kalkulator Gaji PNS dari sesi Claude lain yang dirilis bersamaan (PR #1).
+
+Rencana implementasi: `docs/superpowers/plans/2026-12-27-rencana-15-pratinjau-langsung.md`.
+
+### Cakupan
+
+- Lima global Tampilan: **Beranda**, **Header**, **Footer**, **Newsletter**, dan **Iklan & Ads**. Masing-masing memakai Live Preview bawaan Payload (`admin.livePreview`): bingkai pratinjau di samping form dengan pilihan ukuran Responsif, HP (375 x 812), Tablet (768 x 1024), dan Laptop (1440 x 900), plus perbesaran dan buka di jendela baru. Di layar sempit Payload menampilkan pratinjau atau form bergantian.
+- Tombol berlabel **Pratinjau langsung** / **Tutup pratinjau** di kanan atas (sebelum Simpan) menggantikan tombol mata bawaan Payload. Payload mengingat pilihan itu per pengguna per global.
+- Halaman pratinjau `/pratinjau/{beranda|header|footer|newsletter|iklan}`: grup rute `(pratinjau)` dengan root layout sendiri, dirender saat diminta (`force-dynamic`), hanya untuk admin yang masuk (selain itu 404), `noindex, nofollow`. Isinya header, beranda, dan footer situs dari data database tanpa cache; Beranda memakai versi terakhir (termasuk draf) saat global Beranda yang dibuka. Pratinjau Newsletter menambahkan kotak newsletter di atas beranda (tampil walau saklarnya mati, dengan catatan); pratinjau Iklan & Ads menambahkan banner persetujuan cookie yang selalu terbuka.
+- Tanpa skrip persetujuan, pixel, Kode khusus, AdSense, maupun statistik kunjungan di halaman pratinjau: membuka pratinjau tidak menghasilkan tayangan iklan atau kunjungan. Slot iklan memesan ruangnya (`data-persetujuan="semua"`), banner sponsor tampil apa adanya.
+
+### Teks yang bisa disunting
+
+| Global | Teks |
+|---|---|
+| Beranda | judul dan subjudul hero, judul mozaik, judul strip video, judul "Paling dicari" (bukan cadangan "Tulisan terbaru"), judul dan teks strip kalkulator, judul dan teks blok newsletter yang berdiri sendiri |
+| Header | label menu, label tombol Tools |
+| Footer | label tautan kolom Tentang, teks hak cipta |
+| Newsletter | judul dan deskripsi |
+| Iklan & Ads | judul dan isi banner persetujuan cookie |
+
+Isian lain (relasi, urutan blok, URL, gambar, saklar) tetap lewat form; pratinjau menampilkannya setelah disimpan.
+
+### Cara kerja
+
+- **Penanda:** susunan tampilan (`susunBeranda`, `susunHeader`, `susunFooter`) dengan opsi `sunting` menambahkan jalur isian ke teks yang tampil, dan komponen merender `data-sunting` hanya bila jalur itu ada. Halaman publik tidak memakai opsi itu, jadi HTML dan JavaScript situs tidak berubah; label di dalam `TautanAktif` (komponen klien di semua halaman) dibungkus `<span>` dari server, bukan lewat perubahan komponen klien.
+- **Jalur:** baris array dan blok ditunjuk lewat id baris, bukan indeks (`tataLetak[66f1c2].judul`, `menu[66f1c3].label`, `tombolTools.label`, `teksHakCipta`, `persetujuan.isi`), karena indeks berubah saat baris diurutkan dan daftar yang tampil sudah tersaring.
+- **Ketikan di form:** Payload mengirim data form ke bingkai (`payload-live-preview`); penyunting mengganti teks bertanda yang sama tanpa menunggu simpan. Perubahan struktur tampil setelah simpan.
+- **Sunting di pratinjau:** teks bertanda bergaris putus-putus; klik (atau Tab lalu Enter) membuka ketikan dengan seluruh teks terpilih; **Enter** menyimpan, **Esc** batal, pindah fokus juga menyimpan. Isi dirapikan menjadi satu baris (paling panjang 2.000 karakter) dan tidak boleh kosong. Pesan `point-sunting` dikirim ke form admin (satu asal, dari bingkai pratinjau dokumen itu saja).
+- **Langsung tampil:** form admin mencari isian lewat id baris, hanya mengubah field teks yang ada di form, lalu menyimpan setelah state form memuat nilai baru. Global berversi draf (Beranda) diterbitkan (`_status: published`), jadi perubahan lain yang belum disimpan di form ikut tersimpan atau terbit. Revalidasi situs berjalan seperti simpan biasa. Hasilnya dikirim balik ("Tersimpan, sudah tampil di situs." atau pesan galat), dan bingkai dirender ulang lewat peristiwa dokumen Payload.
+- Tautan dan form tidak dijalankan di pratinjau. Halaman pratinjau yang dibuka langsung (bukan di bingkai admin) hanya menampilkan, tanpa penyunting.
+- Slug `pratinjau` dicadangkan. URL pratinjau dibangun dari asal permintaan admin (`x-forwarded-host`, `host`), jadi admin di `point-lat.vercel.app` membuka pratinjau di asal yang sama (cookie login dan pesan antarbingkai satu asal).
+
+### Batasan
+
+- Teks yang kosong di isian (judul cadangan bawaan) tidak bisa diisi dari pratinjau bila tidak tampil; isi lewat form.
+- Banner persetujuan, kotak newsletter samping, dan judul cadangan tidak memakai data isian blok, jadi tidak bertanda.
+- Tanpa dependensi baru (tidak memakai `@payloadcms/live-preview-react`).
 
 ## Sumber riset
 

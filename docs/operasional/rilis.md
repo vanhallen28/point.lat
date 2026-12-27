@@ -689,6 +689,29 @@ Build Vercel menjalankan migrasi `iklan_ads`: kolom baru di global Iklan, tabel 
 - Matikan saklar **Aktifkan iklan & pelacakan di situs**: semua pixel, Kode khusus, AdSense, banner, dan event konversi berhenti setelah simpan, tanpa deploy dan tanpa menghapus pengaturan.
 - ID ditolak saat simpan: pesan menyebut contoh format yang benar.
 
+## Q. Pratinjau langsung menu Tampilan (v1.9.0)
+
+Tanpa migrasi dan tanpa SQL. Setelah deploy Ready:
+
+### Q1. Membuka pratinjau
+
+1. Buka admin, menu Tampilan, lalu salah satu: Beranda, Header, Footer, Newsletter, atau Iklan & Ads.
+2. Tekan **Pratinjau langsung** di kanan atas. Situs tampil di sebelah form; ukuran layar dipilih di bar atas pratinjau (Responsif, HP, Tablet, Laptop). Tombol berganti menjadi **Tutup pratinjau**, dan pilihan ini diingat untuk halaman itu.
+3. Di HP, pratinjau dan form tampil bergantian.
+
+### Q2. Mengubah teks
+
+1. Ketik di form: teks yang sama di pratinjau langsung berubah, belum tersimpan.
+2. Atau klik teks bergaris putus-putus di pratinjau, ketik, lalu **Enter**. Bar hitam di atas pratinjau menulis "Tersimpan, sudah tampil di situs." **Esc** membatalkan.
+3. Di Beranda, Enter di pratinjau langsung **menerbitkan** beranda, termasuk perubahan lain di form yang belum disimpan. Untuk menyiapkan perubahan tanpa terbit, ubah lewat form lalu tekan **Simpan Draf**.
+4. Yang tidak bergaris (gambar, urutan blok, tautan, saklar, teks cadangan bawaan) diubah lewat form, lalu Simpan.
+
+### Q3. Bila ada yang salah
+
+- Pesan "Isian ini tidak ditemukan di form": baris itu baru ditambah atau dihapus di form; simpan dulu, lalu coba lagi.
+- Pesan galat lain: periksa isian bertanda merah di form (misalnya judul banner lebih dari 60 karakter).
+- Pratinjau kosong atau 404: masuk ulang ke admin di alamat yang sama dengan situs (pratinjau memakai login admin).
+
 ## Verifikasi
 
 - [ ] Deploy Production terakhir **Ready** dan log build memuat `Lingkungan produksi siap: env dan database cocok.`
@@ -760,6 +783,7 @@ Lalu Docker Desktop boleh di-uninstall dari folder Applications. Bila Docker sud
 
 | Tanggal | Oleh | Catatan |
 |---|---|---|
+| 27 Desember 2026 | Sesi Claude (v1.9.0) | Ditambah bagian Q: membuka pratinjau langsung, mengubah teks di form atau di pratinjau, Beranda langsung terbit, dan pesan galat. |
 | 27 Desember 2026 | Sesi Claude (v1.7.0) | Ditambah bagian P: cek setelah deploy, memasang pixel, event konversi, banner sponsor, dan saklar utama. Dua baris pemecahan masalah; baris deploy Blocked diberi catatan bahwa semua deploy sampai v1.6.0 Ready. Rilis didorong sesi Claude atas permintaan pemilik. |
 | 10 November 2026 | Sesi Claude (v1.6.0) | Ditambah bagian O: syarat Claude, menyalakan Otomasi artikel, rutinitas review harian, dan pembatalan. Dua baris pemecahan masalah otomasi. |
 | 10 November 2026 | Sesi Claude (v1.5.0) | Ditambah bagian N: cek pencatatan statistik kunjungan, paragraf Kebijakan Privasi, kuota Vercel Hobby dan saklar Statistik kunjungan, dan Unduh CSV. Dua baris pemecahan masalah statistik. |

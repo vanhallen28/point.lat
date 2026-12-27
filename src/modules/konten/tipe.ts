@@ -12,14 +12,15 @@ import type { Paginasi } from './paginasi'
  * mentah: modul ini yang menerjemahkan relasi, path (`pathFor`), dan nilai bawaan.
  */
 
-export type Tautan = { label: string; href: string }
+/** `sunting`: jalur isian label ini (hanya di halaman pratinjau, spesifikasi §29). */
+export type Tautan = { label: string; href: string; sunting?: string }
 
 export type ItemMenu = Tautan & { warna: WarnaPilar | null }
 
 /** `topik`: baris "Topik hangat" di header (subkategori tulisan terbaru); kosong berarti barisnya tidak tampil. */
 export type DataHeader = { menu: ItemMenu[]; tools: Tautan; topik: Tautan[] }
 
-export type DataFooter = { tautan: Tautan[]; sosial: Tautan[]; whatsapp: string | null; hakCipta: string }
+export type DataFooter = { tautan: Tautan[]; sosial: Tautan[]; whatsapp: string | null; hakCipta: string; sunting?: { hakCipta?: string } }
 
 export type PilarRingkas = { nama: string; slug: string; href: string; warna: WarnaPilar; disclaimer: string | null }
 
@@ -181,8 +182,11 @@ export type BarisRubrik = { pilar: PilarRingkas; artikel: KartuArtikel[] }
 /** Kalkulator terbit dengan pilarnya (warna dan nama) untuk strip kalkulator beranda. */
 export type ItemToolsPilar = ItemTools & { pilar: PilarRingkas }
 
-/** Bagian beranda siap render, urut sesuai global `beranda`. `id` dari blok Payload. */
-export type BagianBeranda =
+/** Jalur isian teks yang tampil, per teks (hanya di halaman pratinjau, spesifikasi §29). */
+export type SuntingTeks = Partial<Record<'judul' | 'subjudul' | 'teks', string>>
+
+/** Bagian beranda siap render, urut sesuai global `beranda`. `id` dari blok Payload. `sunting` hanya di pratinjau. */
+export type BagianBeranda = { sunting?: SuntingTeks } & (
   | { jenis: 'hero'; id: string; judul: string; subjudul: string | null; placeholder: string }
   | { jenis: 'mozaik'; id: string; judul: string | null; artikel: KartuArtikel[]; tools: ItemTools[] }
   | { jenis: 'video'; id: string; judul: string; video: KartuVideo[] }
@@ -191,3 +195,4 @@ export type BagianBeranda =
   | { jenis: 'tools'; id: string; judul: string; teks: string | null; tools: ItemToolsPilar[] }
   | { jenis: 'newsletter'; id: string; newsletter: DataNewsletter }
   | { jenis: 'iklan'; id: string; slot: SlotSiap }
+)

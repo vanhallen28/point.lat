@@ -30,6 +30,7 @@ import { TombolTerbit as TombolTerbit_9e1969ad26b51056e39a25585c0ce380 } from '@
 import { TombolCsv as TombolCsv_690da581ad81204b0dde12a37fb48953 } from '@/modules/pembaca/admin/TombolCsv'
 import { SelBuatRedirect as SelBuatRedirect_9f3e78885105faed9af81223ca0b8add } from '@/modules/pantau/admin/SelBuatRedirect'
 import { SelCekSekarang as SelCekSekarang_3e84b2c775a134029982b761331d5f29 } from '@/modules/indexer/admin/SelCekSekarang'
+import { PratinjauLangsung as PratinjauLangsung_881ed8c3ad79075508551dc6466f0bb1 } from '@/modules/pratinjau/admin/PratinjauLangsung'
 import { KepalaBagian as KepalaBagian_39099b05c477f6473c87075089c11c16 } from '@/modules/iklan/admin/KepalaBagian'
 import { RingkasanStatus as RingkasanStatus_ad2a0f41dc9129615c43f8778730c1f5 } from '@/modules/iklan/admin/RingkasanStatus'
 import { LabelBaris as LabelBaris_496f3d46888b0047e6a27ea65c7f2d0c } from '@/modules/sematan/admin/LabelBaris'
@@ -90,6 +91,7 @@ export const importMap = {
   "@/modules/pembaca/admin/TombolCsv#TombolCsv": TombolCsv_690da581ad81204b0dde12a37fb48953,
   "@/modules/pantau/admin/SelBuatRedirect#SelBuatRedirect": SelBuatRedirect_9f3e78885105faed9af81223ca0b8add,
   "@/modules/indexer/admin/SelCekSekarang#SelCekSekarang": SelCekSekarang_3e84b2c775a134029982b761331d5f29,
+  "@/modules/pratinjau/admin/PratinjauLangsung#PratinjauLangsung": PratinjauLangsung_881ed8c3ad79075508551dc6466f0bb1,
   "@/modules/iklan/admin/KepalaBagian#KepalaBagian": KepalaBagian_39099b05c477f6473c87075089c11c16,
   "@/modules/iklan/admin/RingkasanStatus#RingkasanStatus": RingkasanStatus_ad2a0f41dc9129615c43f8778730c1f5,
   "@/modules/sematan/admin/LabelBaris#LabelBaris": LabelBaris_496f3d46888b0047e6a27ea65c7f2d0c,

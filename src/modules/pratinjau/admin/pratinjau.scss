@@ -1,0 +1,42 @@
+// Tombol Pratinjau langsung di kanan atas global Tampilan (spesifikasi §29), gaya sama dengan tombol Laporan Iklan & Ads.
+.pratinjau-tombol {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--redaksi-garis);
+  border-radius: 999px;
+  background: var(--redaksi-kartu);
+  color: var(--redaksi-teks);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+
+  svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  &:hover {
+    border-color: var(--theme-elevation-400);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--redaksi-aksi);
+    outline-offset: 2px;
+  }
+
+  &[aria-pressed='true'] {
+    border-color: var(--redaksi-aksi);
+  }
+}
+
+// Tombol mata bawaan Payload menjalankan hal yang sama dengan tombol berlabel di atas; disembunyikan supaya tidak ada dua
+// tombol dengan nama "Pratinjau langsung".
+.live-preview-toggler {
+  display: none;
+}

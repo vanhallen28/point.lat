@@ -46,7 +46,7 @@ export function MozaikPilihan({ mozaik }: { mozaik: Extract<BagianBeranda, { jen
       className={`kontainer ${gaya.bagian} ${gaya.mozaik}`}
     >
       {mozaik.judul && (
-        <h2 id={`${mozaik.id}-judul`} className={gaya.subjudul}>
+        <h2 id={`${mozaik.id}-judul`} className={gaya.subjudul} data-sunting={mozaik.sunting?.judul}>
           {mozaik.judul}
         </h2>
       )}

@@ -15,7 +15,7 @@ function Kolom({ judul, tautan }: { judul: string; tautan: DataTautan[] }) {
       <ul className={gaya.daftar}>
         {tautan.map((t) => (
           <li key={t.href}>
-            <Tautan href={t.href}>{t.label}</Tautan>
+            <Tautan href={t.href}>{t.sunting ? <span data-sunting={t.sunting}>{t.label}</span> : t.label}</Tautan>
           </li>
         ))}
       </ul>
@@ -45,7 +45,9 @@ export function Footer({ data, rubrik = [], persetujuan = false }: { data: DataF
         {data.tautan.length > 0 && <Kolom judul="Tentang point." tautan={data.tautan} />}
         {sosial.length > 0 && <Kolom judul="Ikuti point." tautan={sosial} />}
         <div className={gaya.bawah}>
-          <p className={gaya.hakCipta}>{data.hakCipta}</p>
+          <p className={gaya.hakCipta} data-sunting={data.sunting?.hakCipta}>
+            {data.hakCipta}
+          </p>
           {persetujuan && (
             <button type="button" className={gaya.pengaturan} {...{ [ATRIBUT_BUKA]: '' }}>
               Pengaturan cookie

@@ -1,12 +1,18 @@
 import type { GlobalConfig } from 'payload'
 
 import { anyone, isAdmin } from '@/access'
+import { pratinjauLangsung } from '@/modules/pratinjau/config'
 import { revalidasiHeader } from '@/hooks/revalidasiPublik'
 
 export const Header: GlobalConfig = {
   slug: 'header',
   label: 'Header',
-  admin: { group: 'Tampilan' },
+  admin: {
+    group: 'Tampilan',
+    // Pratinjau langsung di samping form; teksnya bisa disunting langsung (spesifikasi §29).
+    livePreview: pratinjauLangsung('header'),
+    components: { elements: { beforeDocumentControls: ['@/modules/pratinjau/admin/PratinjauLangsung#PratinjauLangsung'] } },
+  },
   access: { read: anyone, update: isAdmin },
   hooks: { afterChange: [revalidasiHeader] },
   fields: [

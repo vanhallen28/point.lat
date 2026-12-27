@@ -1,10 +1,18 @@
 import { Logo } from '@/components/dasar/Logo'
 import { Tautan } from '@/components/dasar/Tautan'
-import type { DataHeader } from '@/modules/konten/tipe'
+import type { DataHeader, Tautan as DataTautan } from '@/modules/konten/tipe'
 
 import gaya from './Header.module.css'
 import { ID_TANGGAL, skripTanggal } from './tanggal'
 import { TautanAktif } from './TautanAktif'
+
+/**
+ * Label tautan. Di halaman pratinjau (spesifikasi §29) label dibungkus penanda jalur isiannya; `TautanAktif` (komponen
+ * klien yang dimuat semua halaman) tidak berubah, jadi JavaScript situs tidak bertambah.
+ */
+function Label({ tautan }: { tautan: DataTautan }) {
+  return tautan.sunting ? <span data-sunting={tautan.sunting}>{tautan.label}</span> : tautan.label
+}
 
 /**
  * Header situs: baris atas berisi tanggal hari ini (skrip sebaris `skripTanggal`) dan "Topik hangat" (subkategori tulisan terbaru, spesifikasi
@@ -48,7 +56,7 @@ export function Header({ data }: { data: DataHeader }) {
                 <li key={item.href}>
                   <TautanAktif href={item.href} className={gaya.pil}>
                     {item.warna && <span className={gaya.titik} data-warna={item.warna} aria-hidden="true" />}
-                    {item.label}
+                    <Label tautan={item} />
                   </TautanAktif>
                 </li>
               ))}
@@ -56,7 +64,7 @@ export function Header({ data }: { data: DataHeader }) {
           </nav>
         )}
         <TautanAktif href={data.tools.href} className={gaya.tools}>
-          {data.tools.label}
+          <Label tautan={data.tools} />
         </TautanAktif>
       </div>
     </header>

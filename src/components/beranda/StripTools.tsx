@@ -16,10 +16,14 @@ export function StripTools({ strip }: { strip: Extract<BagianBeranda, { jenis: '
       <div className={`kontainer ${gaya.pitaIsi}`}>
         <div className={gaya.pitaKepala}>
           <div>
-            <h2 id={idJudul} className={gaya.pitaJudul}>
+            <h2 id={idJudul} className={gaya.pitaJudul} data-sunting={strip.sunting?.judul}>
               {strip.judul}
             </h2>
-            {strip.teks && <p className={gaya.pitaTeks}>{strip.teks}</p>}
+            {strip.teks && (
+              <p className={gaya.pitaTeks} data-sunting={strip.sunting?.teks}>
+                {strip.teks}
+              </p>
+            )}
           </div>
           <Tautan href={PATH_INDEKS.tools} className={gaya.semua}>
             Semua kalkulator

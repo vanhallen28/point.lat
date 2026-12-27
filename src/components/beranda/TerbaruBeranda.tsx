@@ -14,7 +14,7 @@ export function TerbaruBeranda({ terbaru }: { terbaru: Extract<BagianBeranda, { 
   return (
     <div className={`kontainer ${gaya.bagian} ${gaya.terbaruBaris}`}>
       <section aria-labelledby={`${terbaru.id}-judul`} className={gaya.terbaru}>
-        <h2 id={`${terbaru.id}-judul`} className={gaya.subjudul}>
+        <h2 id={`${terbaru.id}-judul`} className={gaya.subjudul} data-sunting={terbaru.sunting?.judul}>
           {terbaru.judul}
         </h2>
         <Daftar className={`${gaya.daftar} ${terbaru.newsletter ? '' : gaya.daftarLebar} ${terbaru.peringkat ? gaya.peringkat : ''}`}>

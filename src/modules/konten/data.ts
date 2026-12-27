@@ -41,7 +41,8 @@ import type {
  * halaman memakai versi bertag cache di `cache.ts`.
  */
 
-export async function ambilHeader(payload: Payload): Promise<DataHeader> {
+/** `opsi.sunting`: label membawa jalur isiannya (halaman pratinjau, spesifikasi §29). */
+export async function ambilHeader(payload: Payload, opsi: { sunting?: boolean } = {}): Promise<DataHeader> {
   const header = await payload.findGlobal({
     slug: 'header',
     depth: 1,
@@ -60,6 +61,7 @@ export async function ambilHeader(payload: Payload): Promise<DataHeader> {
   return susunHeader(header, {
     pilarTerisi: new Set(terisi.filter((s): s is string => Boolean(s))),
     topik: susunTopik(await subkategoriTerbaru(payload)),
+    sunting: opsi.sunting,
   })
 }
 
@@ -82,8 +84,8 @@ async function subkategoriTerbaru(payload: Payload): Promise<SubkategoriTulisan[
   })
 }
 
-export async function ambilFooter(payload: Payload): Promise<DataFooter> {
-  return susunFooter(await payload.findGlobal({ slug: 'footer', depth: 0 }))
+export async function ambilFooter(payload: Payload, opsi: { sunting?: boolean } = {}): Promise<DataFooter> {
+  return susunFooter(await payload.findGlobal({ slug: 'footer', depth: 0 }), opsi)
 }
 
 /**
@@ -443,8 +445,12 @@ const POPULATE_BERANDA = {
  * di global itu: tulisan terbaru, artikel paling banyak diklik pekan ini, video terbaru (cadangan strip
  * video), tools terbit, dan newsletter.
  */
-export async function ambilBeranda(payload: Payload): Promise<BagianBeranda[]> {
-  const beranda = await payload.findGlobal({ slug: 'beranda', depth: 2, populate: POPULATE_BERANDA })
+/**
+ * `opsi.draf`: versi terakhir global beranda, termasuk draf yang belum diterbitkan; `opsi.sunting`: teks membawa jalur
+ * isiannya. Keduanya hanya untuk halaman pratinjau (spesifikasi §29).
+ */
+export async function ambilBeranda(payload: Payload, opsi: { draf?: boolean; sunting?: boolean } = {}): Promise<BagianBeranda[]> {
+  const beranda = await payload.findGlobal({ slug: 'beranda', depth: 2, populate: POPULATE_BERANDA, draft: opsi.draf })
   const tataLetak = beranda.tataLetak ?? []
   const newsletter = await payload.findGlobal({ slug: 'newsletter', depth: 0 })
   const kelompokTools = await ambilTools(payload)
@@ -457,7 +463,7 @@ export async function ambilBeranda(payload: Payload): Promise<BagianBeranda[]> {
     rubrik: await ambilRubrikBeranda(payload, pilarBarisRubrik(tataLetak)),
     newsletter: susunNewsletter(newsletter, (await ambilFitur(payload)).newsletter),
     iklan: await ambilIklan(payload),
-  })
+  }, { sunting: opsi.sunting })
 }
 
 /**

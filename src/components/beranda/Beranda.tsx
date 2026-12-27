@@ -40,7 +40,7 @@ export function Beranda({ bagian, situs }: { bagian: BagianBeranda[]; situs: Sit
           case 'newsletter':
             return (
               <div key={b.id} className={`kontainer ${gaya.bagian}`}>
-                <KotakNewsletter newsletter={b.newsletter} id={b.id} lepas />
+                <KotakNewsletter newsletter={b.newsletter} id={b.id} lepas sunting={b.sunting} />
               </div>
             )
           case 'iklan':

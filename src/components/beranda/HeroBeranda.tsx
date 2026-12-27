@@ -14,7 +14,7 @@ import gaya from './Beranda.module.css'
 export function HeroBeranda({ hero }: { hero: Extract<BagianBeranda, { jenis: 'hero' }> }) {
   return (
     <section aria-labelledby="judul-beranda" className={`kontainer ${gaya.hero}`}>
-      <h1 id="judul-beranda" className={gaya.judulRaksasa}>
+      <h1 id="judul-beranda" className={gaya.judulRaksasa} data-sunting={hero.sunting?.judul}>
         {hero.judul.split(/\s+/).map((kata, i) => (
           <Fragment key={i}>
             {i > 0 && ' '}
@@ -25,7 +25,11 @@ export function HeroBeranda({ hero }: { hero: Extract<BagianBeranda, { jenis: 'h
         ))}
       </h1>
       <div className={gaya.heroBaris}>
-        {hero.subjudul && <p className={gaya.pembuka}>{hero.subjudul}</p>}
+        {hero.subjudul && (
+          <p className={gaya.pembuka} data-sunting={hero.sunting?.subjudul}>
+            {hero.subjudul}
+          </p>
+        )}
         <div className={gaya.heroCari}>
           <FormCari besar placeholder={hero.placeholder} />
         </div>

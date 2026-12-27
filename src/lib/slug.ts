@@ -24,6 +24,8 @@ export const RESERVED_SLUGS: ReadonlySet<string> = new Set([
   'next',
   // Halaman berhenti langganan `/newsletter/berhenti` (spesifikasi §23).
   'newsletter',
+  // Pratinjau langsung menu Tampilan `/pratinjau/{bagian}` (spesifikasi §29).
+  'pratinjau',
   SEGMEN_HALAMAN,
 ])
 

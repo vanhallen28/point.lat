@@ -103,3 +103,11 @@ export function metadataTidakDitemukan(situs: Pick<PengaturanSitus, 'urlSitus' |
     title: { absolute: judulHalaman(situs.polaJudul, JUDUL_TIDAK_DITEMUKAN) },
   }
 }
+
+/**
+ * Metadata halaman pratinjau admin `/pratinjau/{bagian}` (spesifikasi §29): tidak diindeks dan tautannya tidak diikuti.
+ * Halaman itu hanya menjawab admin yang masuk (selain itu 404), jadi mesin pencari memang tidak bisa melihatnya.
+ */
+export function metadataPratinjau(judul: string): Metadata {
+  return { title: { absolute: `Pratinjau ${judul} · point.` }, robots: { index: false, follow: false } }
+}

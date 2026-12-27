@@ -12,7 +12,7 @@ export function StripVideo({ strip, cloudName }: { strip: Extract<BagianBeranda,
     <section aria-labelledby={`${strip.id}-judul`} className={`${gaya.bagian} ${gaya.strip}`}>
       <div className={`kontainer ${gaya.stripIsi}`}>
         <div className={gaya.stripKepala}>
-          <h2 id={`${strip.id}-judul`} className={gaya.stripJudul}>
+          <h2 id={`${strip.id}-judul`} className={gaya.stripJudul} data-sunting={strip.sunting?.judul}>
             {strip.judul}
           </h2>
           <Tautan href={PATH_INDEKS.video} className={gaya.semua}>

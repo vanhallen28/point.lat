@@ -2,6 +2,7 @@ import type { Field, GlobalConfig, PayloadRequest, Tab } from 'payload'
 
 import { anyone, isAdmin, isAdminField } from '@/access'
 import { revalidasiIklan } from '@/hooks/revalidasiPublik'
+import { pratinjauLangsung } from '@/modules/pratinjau/config'
 import {
   PARAGRAF_IKLAN,
   validasiAdsTxt,
@@ -96,10 +97,12 @@ export const Iklan: GlobalConfig = {
   label: 'Iklan & Ads',
   admin: {
     group: 'Tampilan',
+    // Pratinjau langsung di samping form; judul dan isi banner persetujuan bisa disunting langsung (spesifikasi §29).
+    livePreview: pratinjauLangsung('iklan'),
     components: {
       elements: {
         Description: '@/modules/iklan/admin/DeskripsiIklan#DeskripsiIklan',
-        beforeDocumentControls: ['@/modules/iklan/admin/TombolLaporan#TombolLaporan'],
+        beforeDocumentControls: ['@/modules/pratinjau/admin/PratinjauLangsung#PratinjauLangsung', '@/modules/iklan/admin/TombolLaporan#TombolLaporan'],
       },
     },
   },

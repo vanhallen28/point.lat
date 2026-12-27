@@ -1,5 +1,6 @@
 import type { Footer, Header } from '@/payload-types'
 import { PATH_INDEKS, pathFor } from '@/lib/paths'
+import { jalurBaris } from '@/modules/pratinjau/jalur'
 
 import type { DataFooter, DataHeader, ItemMenu, Tautan } from './tipe'
 
@@ -47,32 +48,45 @@ export function susunTopik(sub: SubkategoriTulisan[]): Tautan[] {
  */
 export function susunHeader(
   header: Pick<Header, 'menu' | 'tombolTools'>,
-  opsi: { pilarTerisi?: ReadonlySet<string>; topik?: Tautan[] } = {},
+  opsi: { pilarTerisi?: ReadonlySet<string>; topik?: Tautan[]; sunting?: boolean } = {},
 ): DataHeader {
   const menu: ItemMenu[] = []
+  // `sunting` (halaman pratinjau, spesifikasi §29): label menu dan tombol Tools membawa jalur isiannya.
+  const tanda = (id: string | null | undefined) => (opsi.sunting && id ? { sunting: jalurBaris('menu', id, 'label') } : {})
   for (const item of header.menu ?? []) {
     if (item.jenis === 'pilar') {
       const pilar = item.pilar && typeof item.pilar === 'object' ? item.pilar : null
       if (pilar?.slug && opsi.pilarTerisi && !opsi.pilarTerisi.has(pilar.slug)) continue
-      if (pilar?.slug) menu.push({ label: item.label, href: pathFor({ jenis: 'pilar', slug: pilar.slug }), warna: pilar.warna })
+      if (pilar?.slug) menu.push({ label: item.label, href: pathFor({ jenis: 'pilar', slug: pilar.slug }), warna: pilar.warna, ...tanda(item.id) })
     } else if (item.url?.trim()) {
-      menu.push({ label: item.label, href: item.url.trim(), warna: null })
+      menu.push({ label: item.label, href: item.url.trim(), warna: null, ...tanda(item.id) })
     }
   }
   const tools = header.tombolTools
   return {
     menu,
-    tools: { label: tools?.label?.trim() || TOOLS_BAWAAN.label, href: tools?.url?.trim() || TOOLS_BAWAAN.href },
+    tools: {
+      label: tools?.label?.trim() || TOOLS_BAWAAN.label,
+      href: tools?.url?.trim() || TOOLS_BAWAAN.href,
+      ...(opsi.sunting ? { sunting: 'tombolTools.label' } : {}),
+    },
     topik: opsi.topik ?? [],
   }
 }
 
-export function susunFooter(footer: Pick<Footer, 'tautan' | 'sosial' | 'saluranWhatsApp' | 'teksHakCipta'>): DataFooter {
+export function susunFooter(
+  footer: Pick<Footer, 'tautan' | 'sosial' | 'saluranWhatsApp' | 'teksHakCipta'>,
+  opsi: { sunting?: boolean } = {},
+): DataFooter {
+  // `sunting` (halaman pratinjau, spesifikasi §29): label tautan Tentang dan teks hak cipta membawa jalur isiannya.
   return {
-    tautan: (footer.tautan ?? []).filter((t) => t.url?.trim()).map((t) => ({ label: t.label, href: t.url.trim() })),
+    tautan: (footer.tautan ?? [])
+      .filter((t) => t.url?.trim())
+      .map((t) => ({ label: t.label, href: t.url.trim(), ...(opsi.sunting && t.id ? { sunting: jalurBaris('tautan', t.id, 'label') } : {}) })),
     sosial: (footer.sosial ?? []).map((s) => ({ label: LABEL_SOSIAL[s.platform], href: s.url })),
     whatsapp: footer.saluranWhatsApp?.trim() || null,
     hakCipta: footer.teksHakCipta?.trim() || HAK_CIPTA_BAWAAN,
+    ...(opsi.sunting ? { sunting: { hakCipta: 'teksHakCipta' } } : {}),
   }
 }
 

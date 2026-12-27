@@ -1,9 +1,10 @@
 import { pilihSlot } from '@/modules/iklan/aturan'
+import { jalurBaris } from '@/modules/pratinjau/jalur'
 import type { PengaturanIklan } from '@/modules/iklan/tipe'
 import type { Artikel, Beranda, Newsletter, Video } from '@/payload-types'
 
 import { kartuArtikel } from './artikel'
-import type { BagianBeranda, BarisRubrik, DataNewsletter, ItemTools, ItemToolsPilar, KartuArtikel, KartuVideo } from './tipe'
+import type { BagianBeranda, BarisRubrik, DataNewsletter, ItemTools, ItemToolsPilar, KartuArtikel, KartuVideo, SuntingTeks } from './tipe'
 import { kartuVideo } from './video'
 
 /** Hero bila editor menghapus blok hero: beranda tetap punya H1 dan pencarian. */
@@ -123,8 +124,12 @@ export function susunBarisRubrik(
  * - Baris rubrik: satu baris per pilar dengan tulisan terbarunya di luar mozaik (`susunBarisRubrik`).
  * - Strip kalkulator: kalkulator terbit dengan warna pilarnya.
  * - Blok yang isinya kosong dilewati.
+ *
+ * `opsi.sunting` (halaman pratinjau, spesifikasi §29): setiap teks yang tampil dan berasal dari isian blok membawa jalur
+ * isiannya. Judul cadangan yang bukan isian editor (`JUDUL_TERBARU`, hero bawaan) dan newsletter yang menjadi kolom
+ * samping tidak ditandai.
  */
-export function susunBeranda(tataLetak: Blok[], sumber: SumberBeranda): BagianBeranda[] {
+export function susunBeranda(tataLetak: Blok[], sumber: SumberBeranda, opsi: { sunting?: boolean } = {}): BagianBeranda[] {
   const diMozaik = new Set(
     tataLetak.flatMap((b) => (b.blockType === 'mozaikPilihan' ? kartuMozaik(b.artikel).map((k) => k.id) : [])),
   )
@@ -132,11 +137,14 @@ export function susunBeranda(tataLetak: Blok[], sumber: SumberBeranda): BagianBe
   let adaHero = false
   for (const [i, blok] of tataLetak.entries()) {
     const id = blok.id ?? `blok-${i}`
+    const tanda = (...field: (keyof SuntingTeks)[]): { sunting?: SuntingTeks } =>
+      opsi.sunting && blok.id ? { sunting: Object.fromEntries(field.map((f) => [f, jalurBaris('tataLetak', blok.id, f)])) } : {}
     switch (blok.blockType) {
       case 'heroBeranda':
         if (adaHero) break
         adaHero = true
         bagian.push({
+          ...tanda('judul', 'subjudul'),
           jenis: 'hero',
           id,
           judul: blok.judul.trim() || HERO_BAWAAN.judul,
@@ -147,19 +155,20 @@ export function susunBeranda(tataLetak: Blok[], sumber: SumberBeranda): BagianBe
       case 'mozaikPilihan': {
         const artikel = kartuMozaik(blok.artikel)
         if (artikel.length === 0) break
-        bagian.push({ jenis: 'mozaik', id, judul: blok.judul?.trim() || null, artikel, tools: blok.tampilkanTools === false ? [] : sumber.tools })
+        bagian.push({ ...tanda('judul'), jenis: 'mozaik', id, judul: blok.judul?.trim() || null, artikel, tools: blok.tampilkanTools === false ? [] : sumber.tools })
         break
       }
       case 'stripVideo': {
         const pilihan = kartuStrip(blok.video)
         const video = pilihan.length > 0 ? pilihan : sumber.video.slice(0, MAKS_VIDEO_BERANDA)
-        if (video.length > 0) bagian.push({ jenis: 'video', id, judul: blok.judul?.trim() || JUDUL_VIDEO_BAWAAN, video })
+        if (video.length > 0) bagian.push({ ...tanda('judul'), jenis: 'video', id, judul: blok.judul?.trim() || JUDUL_VIDEO_BAWAAN, video })
         break
       }
       case 'palingDibaca': {
         const terbaru = sumber.terbaru.filter((k) => !diMozaik.has(k.id))
         const daftar = daftarPopuler(sumber.populer, terbaru, blok.jumlah ?? JUMLAH_TERBARU_BAWAAN, blok.judul?.trim() || JUDUL_POPULER)
-        if (daftar.artikel.length > 0) bagian.push({ jenis: 'terbaru', id, ...daftar, newsletter: null, peringkat: daftar.judul !== JUDUL_TERBARU })
+        const peringkat = daftar.judul !== JUDUL_TERBARU
+        if (daftar.artikel.length > 0) bagian.push({ ...(peringkat ? tanda('judul') : {}), jenis: 'terbaru', id, ...daftar, newsletter: null, peringkat })
         break
       }
       case 'barisRubrik': {
@@ -170,7 +179,7 @@ export function susunBeranda(tataLetak: Blok[], sumber: SumberBeranda): BagianBe
       case 'stripTools': {
         const tools = sumber.toolsPilar ?? []
         if (tools.length > 0) {
-          bagian.push({ jenis: 'tools', id, judul: blok.judul?.trim() || JUDUL_TOOLS_BAWAAN, teks: blok.teks?.trim() || null, tools })
+          bagian.push({ ...tanda('judul', 'teks'), jenis: 'tools', id, judul: blok.judul?.trim() || JUDUL_TOOLS_BAWAAN, teks: blok.teks?.trim() || null, tools })
         }
         break
       }
@@ -183,7 +192,7 @@ export function susunBeranda(tataLetak: Blok[], sumber: SumberBeranda): BagianBe
         }
         const sebelumnya = bagian.at(-1)
         if (sebelumnya?.jenis === 'terbaru' && !sebelumnya.newsletter) sebelumnya.newsletter = newsletter
-        else bagian.push({ jenis: 'newsletter', id, newsletter })
+        else bagian.push({ ...tanda('judul', 'teks'), jenis: 'newsletter', id, newsletter })
         break
       }
       case 'slotIklan': {
