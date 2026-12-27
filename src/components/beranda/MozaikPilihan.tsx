@@ -2,7 +2,7 @@ import { Ikon } from '@/components/dasar/Ikon'
 import { Tautan } from '@/components/dasar/Tautan'
 import { KartuArtikel } from '@/components/kartu/KartuArtikel'
 import { PATH_INDEKS } from '@/lib/paths'
-import type { BagianBeranda, ItemTools } from '@/modules/konten/tipe'
+import type { BagianBeranda, CatatanMozaik, ItemTools } from '@/modules/konten/tipe'
 
 import gaya from './Beranda.module.css'
 
@@ -30,6 +30,34 @@ function KotakTools({ tools, tingkat }: { tools: ItemTools[]; tingkat: 'h2' | 'h
 }
 
 /**
+ * Catatan halaman pratinjau (spesifikasi §29): pilihan yang belum terbit, jadi tidak tampil di situs. Hanya ada bila
+ * susunan beranda dipanggil dengan `sunting`, jadi tidak pernah ada di halaman publik.
+ */
+function Catatan({ catatan }: { catatan: CatatanMozaik }) {
+  if (!catatan.heroBelumTerbit && catatan.belumTerbit.length === 0) return null
+  return (
+    <div className="pratinjau-catatan" data-pratinjau-catatan="">
+      {catatan.heroBelumTerbit && (
+        <p>
+          Artikel hero belum terbit, jadi belum tampil di situs: <strong>{catatan.heroBelumTerbit}</strong>. Pilih artikel
+          yang sudah terbit, atau terbitkan artikel itu dulu.
+        </p>
+      )}
+      {catatan.belumTerbit.length > 0 && (
+        <>
+          <p>Artikel di daftar ini belum terbit, jadi belum tampil sampai diterbitkan:</p>
+          <ul>
+            {catatan.belumTerbit.map((judul, i) => (
+              <li key={i}>{judul}</li>
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
+  )
+}
+
+/**
  * Berita utama beranda (mozaik pilihan redaksi, spesifikasi §25): kartu pertama bergambar besar, dua berikutnya
  * di kolom samping, sisanya di baris kedua bersama kotak "Hitung sendiri". Baris memakai flex-wrap, jadi jumlah
  * kartu berapa pun (1-5) tidak meninggalkan sel grid kosong. Gambar kartu utama dimuat lebih dulu (LCP).
@@ -39,6 +67,21 @@ export function MozaikPilihan({ mozaik }: { mozaik: Extract<BagianBeranda, { jen
   const samping = lain.slice(0, 2)
   const bawah = lain.slice(2)
   const tingkat = mozaik.judul ? 'h3' : 'h2'
+  // Tanpa artikel terbit: hanya di halaman pratinjau (di situs bagian ini tidak dibuat). Kotak penanda bisa diklik untuk
+  // memilih Artikel hero dari artikel yang sudah terbit.
+  if (!utama) {
+    return (
+      <section aria-label="Pilihan redaksi" className={`kontainer ${gaya.bagian}`}>
+        <div className="pratinjau-mozaik-kosong" data-ganti-artikel={mozaik.sunting?.artikelUtama}>
+          <p>
+            <strong>Mozaik pilihan redaksi belum tampil di situs</strong> karena belum ada artikel terbit di blok ini. Klik
+            kotak ini untuk memilih Artikel hero dari artikel yang sudah terbit.
+          </p>
+        </div>
+        {mozaik.pratinjau && <Catatan catatan={mozaik.pratinjau} />}
+      </section>
+    )
+  }
   return (
     <section
       aria-labelledby={mozaik.judul ? `${mozaik.id}-judul` : undefined}
@@ -50,6 +93,7 @@ export function MozaikPilihan({ mozaik }: { mozaik: Extract<BagianBeranda, { jen
           {mozaik.judul}
         </h2>
       )}
+      {mozaik.pratinjau && <Catatan catatan={mozaik.pratinjau} />}
       <div className={gaya.baris}>
         {/* `data-ganti-artikel`: hanya di halaman pratinjau, kartu ini bisa diklik untuk memilih Artikel hero lain (§29). */}
         <div className={gaya.utama} data-ganti-artikel={mozaik.sunting?.artikelUtama}>

@@ -23,9 +23,14 @@ export const BlokMozaikPilihan: Block = {
       type: 'relationship',
       relationTo: 'artikel',
       label: 'Artikel hero',
+      // Hanya artikel terbit yang ditawarkan (v1.10.1: pemilik sempat memilih draf paket yang judulnya mirip artikel terbit,
+      // dan mozaik tidak tampil). Validasi bawaan Payload ikut memeriksa filterOptions; diganti supaya Artikel hero yang
+      // kemudian ditarik dari terbit tidak menahan simpan Beranda (kartu besar kembali ke artikel pertama daftar).
+      filterOptions: { _status: { equals: 'published' } },
+      validate: () => true as const,
       admin: {
         description:
-          'Kartu paling besar di bawah judul beranda. Kosong: artikel pertama di daftar Artikel. Bisa juga diganti dari Pratinjau langsung dengan mengeklik kartunya.',
+          'Kartu paling besar di bawah judul beranda. Hanya artikel yang sudah terbit. Kosong: artikel pertama di daftar Artikel yang sudah terbit. Bisa juga diganti dari Pratinjau langsung dengan mengeklik kartunya.',
       },
     },
     {
@@ -36,7 +41,10 @@ export const BlokMozaikPilihan: Block = {
       required: true,
       minRows: 1,
       maxRows: 5,
-      admin: { description: 'Kartu lain di mozaik. Bila Artikel hero kosong, urutan pertama tampil paling besar. Bersama Artikel hero, paling banyak 5 kartu tampil.' },
+      admin: {
+        description:
+          'Kartu lain di mozaik. Artikel draf boleh dipilih, tetapi baru tampil setelah terbit. Bila Artikel hero kosong, artikel terbit pertama tampil paling besar. Bersama Artikel hero, paling banyak 5 kartu tampil.',
+      },
     },
     {
       name: 'tampilkanTools',

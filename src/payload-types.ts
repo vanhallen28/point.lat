@@ -2320,11 +2320,11 @@ export interface BlokHeroBeranda {
 export interface BlokMozaikPilihan {
   judul?: string | null;
   /**
-   * Kartu paling besar di bawah judul beranda. Kosong: artikel pertama di daftar Artikel. Bisa juga diganti dari Pratinjau langsung dengan mengeklik kartunya.
+   * Kartu paling besar di bawah judul beranda. Hanya artikel yang sudah terbit. Kosong: artikel pertama di daftar Artikel yang sudah terbit. Bisa juga diganti dari Pratinjau langsung dengan mengeklik kartunya.
    */
   artikelUtama?: (number | null) | Artikel;
   /**
-   * Kartu lain di mozaik. Bila Artikel hero kosong, urutan pertama tampil paling besar. Bersama Artikel hero, paling banyak 5 kartu tampil.
+   * Kartu lain di mozaik. Artikel draf boleh dipilih, tetapi baru tampil setelah terbit. Bila Artikel hero kosong, artikel terbit pertama tampil paling besar. Bersama Artikel hero, paling banyak 5 kartu tampil.
    */
   artikel: (number | Artikel)[];
   /**

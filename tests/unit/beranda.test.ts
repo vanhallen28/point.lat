@@ -88,6 +88,25 @@ describe('susunBeranda', () => {
     expect(lima.jenis === 'mozaik' && lima.artikel.map((k) => k.id)).toEqual([10, 11, 12, 13, 14])
   })
 
+  it('pratinjau: mozaik tanpa artikel terbit tetap ada sebagai kotak pilih hero, dengan catatan pilihan yang belum terbit; situs tidak', () => {
+    const semuaDraf = { ...blok.mozaik, artikelUtama: artikel(9, 'draft'), artikel: [artikel(9, 'draft'), artikel(5, 'draft'), 7] }
+    expect(susunBeranda([blok.hero, semuaDraf], sumber)).toHaveLength(1)
+    const [, kosong] = susunBeranda([blok.hero, semuaDraf], sumber, { sunting: true })
+    expect(kosong).toMatchObject({ jenis: 'mozaik', artikel: [], sunting: { artikelUtama: 'tataLetak[m].artikelUtama' } })
+    expect(kosong.jenis === 'mozaik' && kosong.pratinjau).toEqual({ heroBelumTerbit: 'Artikel 9', belumTerbit: ['Artikel 5', 'Artikel #7'] })
+    // Situs tidak pernah membawa catatan pratinjau.
+    const [, situs] = susunBeranda([blok.hero, blok.mozaik], sumber)
+    expect(situs.jenis === 'mozaik' && 'pratinjau' in situs).toBe(false)
+  })
+
+  it('pratinjau membaca status terbit dari artikelTerbit (relasi termuat dalam versi draf terakhirnya)', () => {
+    // Artikel 2 terbit tetapi punya draf baru (versi termuat berstatus draf); artikel 3 tidak terbit.
+    const mozaik = { ...blok.mozaik, artikel: [artikel(2, 'draft'), artikel(3, 'draft')] }
+    const [, hasil] = susunBeranda([blok.hero, mozaik], { ...sumber, artikelTerbit: new Set([2]) }, { sunting: true })
+    expect(hasil.jenis === 'mozaik' && hasil.artikel.map((k) => k.id)).toEqual([2])
+    expect(hasil.jenis === 'mozaik' && hasil.pratinjau).toEqual({ heroBelumTerbit: null, belumTerbit: ['Artikel 3'] })
+  })
+
   it('"Paling dicari" jujur: tulisan terbaru di luar mozaik, berjudul tulisan terbaru; newsletter jadi kolom sampingnya', () => {
     const [, , terbaru] = susunBeranda([blok.hero, blok.mozaik, blok.palingDibaca, blok.newsletter], sumber)
     expect(terbaru).toMatchObject({ jenis: 'terbaru', judul: JUDUL_TERBARU, newsletter })

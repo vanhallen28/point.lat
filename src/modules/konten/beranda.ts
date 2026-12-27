@@ -4,7 +4,7 @@ import type { PengaturanIklan } from '@/modules/iklan/tipe'
 import type { Artikel, Beranda, Newsletter, Video } from '@/payload-types'
 
 import { kartuArtikel } from './artikel'
-import type { BagianBeranda, BarisRubrik, DataNewsletter, ItemTools, ItemToolsPilar, KartuArtikel, KartuVideo, SuntingTeks } from './tipe'
+import type { BagianBeranda, BarisRubrik, CatatanMozaik, DataNewsletter, ItemTools, ItemToolsPilar, KartuArtikel, KartuVideo, SuntingTeks } from './tipe'
 import { kartuVideo } from './video'
 
 /** Hero bila editor menghapus blok hero: beranda tetap punya H1 dan pencarian. */
@@ -56,6 +56,11 @@ export type SumberBeranda = {
   newsletter: DataNewsletter | null
   /** Global iklan: blok Slot iklan hanya menjadi bagian bila slotnya aktif (`pilihSlot`). */
   iklan?: PengaturanIklan | null
+  /**
+   * Id artikel mozaik yang sudah terbit. Hanya diisi halaman pratinjau: di sana global dibaca dalam versi draf, jadi relasi
+   * artikel ikut dimuat dalam versi draf terakhirnya dan `_status`-nya tidak menunjukkan apakah artikel itu tampil.
+   */
+  artikelTerbit?: ReadonlySet<number>
 }
 
 type Blok = NonNullable<Beranda['tataLetak']>[number]
@@ -80,20 +85,58 @@ export const MAKS_KARTU_MOZAIK = 5
 
 const idRelasi = (r: number | Artikel | null | undefined) => (r && typeof r === 'object' ? r.id : r)
 
+type BlokMozaik = Pick<Extract<Blok, { blockType: 'mozaikPilihan' }>, 'artikel' | 'artikelUtama'>
+
+/** Relasi mozaik urut tampil: Artikel hero (spesifikasi §29) lebih dulu bila diisi, lalu daftar Artikel tanpa artikel itu. */
+function urutanMozaik(blok: BlokMozaik): (number | Artikel)[] {
+  const utama = blok.artikelUtama ?? null
+  const daftar = blok.artikel ?? []
+  return utama ? [utama, ...daftar.filter((r) => idRelasi(r) !== idRelasi(utama))] : daftar
+}
+
 /**
- * Artikel mozaik terbit, urut tampil: Artikel hero (spesifikasi §29) lebih dulu bila diisi dan terbit, lalu daftar
- * Artikel tanpa artikel hero itu, paling banyak `MAKS_KARTU_MOZAIK`. Artikel hero yang belum atau tidak lagi terbit
+ * Sudah terbit: menurut `terbit` (id artikel terbit, diisi halaman pratinjau karena relasi di sana dimuat dalam versi draf
+ * terakhirnya) bila ada, selain itu `_status` dokumen yang dimuat.
+ */
+function sudahTerbit(relasi: number | Artikel, terbit?: ReadonlySet<number>): boolean {
+  const id = idRelasi(relasi)
+  if (terbit) return typeof id === 'number' && terbit.has(id)
+  return typeof relasi === 'object' && relasi._status === 'published'
+}
+
+/** Id artikel yang dipilih di semua blok mozaik (Artikel hero dan daftar Artikel), tanpa ganda. */
+export function idArtikelMozaik(tataLetak: Blok[]): number[] {
+  const id = tataLetak.flatMap((b) => (b.blockType === 'mozaikPilihan' ? urutanMozaik(b).map(idRelasi) : []))
+  return [...new Set(id.filter((i): i is number => typeof i === 'number'))]
+}
+
+/**
+ * Artikel mozaik terbit, urut tampil, paling banyak `MAKS_KARTU_MOZAIK`. Artikel hero yang belum atau tidak lagi terbit
  * dilewati, jadi artikel pertama di daftar kembali menjadi kartu besar.
  */
-function kartuMozaik(blok: Pick<Extract<Blok, { blockType: 'mozaikPilihan' }>, 'artikel' | 'artikelUtama'>): KartuArtikel[] {
-  const utama = blok.artikelUtama ?? null
-  const urutan = utama ? [utama, ...(blok.artikel ?? []).filter((r) => idRelasi(r) !== idRelasi(utama))] : (blok.artikel ?? [])
-  return urutan
+function kartuMozaik(blok: BlokMozaik, terbit?: ReadonlySet<number>): KartuArtikel[] {
+  return urutanMozaik(blok)
+    .filter((r) => sudahTerbit(r, terbit))
     .map((r) => ambil(r))
-    .filter((d): d is Artikel => d?._status === 'published')
+    .filter((d): d is Artikel => d !== null)
     .map(kartuArtikel)
     .filter((k): k is KartuArtikel => k !== null)
     .slice(0, MAKS_KARTU_MOZAIK)
+}
+
+/**
+ * Catatan pratinjau mozaik (spesifikasi §29, v1.10.1): pilihan editor yang belum terbit, jadi tidak tampil di situs.
+ * Judul dari dokumen yang dimuat; relasi yang tidak termuat (dihapus) disebut lewat id-nya.
+ */
+export function catatanMozaik(blok: BlokMozaik, terbit?: ReadonlySet<number>): CatatanMozaik {
+  const judul = (r: number | Artikel) => (typeof r === 'object' ? r.judul : `Artikel #${r}`)
+  const utama = blok.artikelUtama ?? null
+  const belumTerbit = urutanMozaik(blok).filter((r) => !sudahTerbit(r, terbit))
+  const heroBelum = utama !== null && !sudahTerbit(utama, terbit)
+  return {
+    heroBelumTerbit: heroBelum ? judul(utama) : null,
+    belumTerbit: belumTerbit.filter((r) => !heroBelum || idRelasi(r) !== idRelasi(utama)).map(judul),
+  }
 }
 
 function kartuStrip(relasi: (number | Video)[] | null | undefined): KartuVideo[] {
@@ -144,7 +187,7 @@ export function susunBarisRubrik(
  */
 export function susunBeranda(tataLetak: Blok[], sumber: SumberBeranda, opsi: { sunting?: boolean } = {}): BagianBeranda[] {
   const diMozaik = new Set(
-    tataLetak.flatMap((b) => (b.blockType === 'mozaikPilihan' ? kartuMozaik(b).map((k) => k.id) : [])),
+    tataLetak.flatMap((b) => (b.blockType === 'mozaikPilihan' ? kartuMozaik(b, sumber.artikelTerbit).map((k) => k.id) : [])),
   )
   const bagian: BagianBeranda[] = []
   let adaHero = false
@@ -166,9 +209,20 @@ export function susunBeranda(tataLetak: Blok[], sumber: SumberBeranda, opsi: { s
         })
         break
       case 'mozaikPilihan': {
-        const artikel = kartuMozaik(blok)
-        if (artikel.length === 0) break
-        bagian.push({ ...tanda('judul', 'artikelUtama'), jenis: 'mozaik', id, judul: blok.judul?.trim() || null, artikel, tools: blok.tampilkanTools === false ? [] : sumber.tools })
+        const artikel = kartuMozaik(blok, sumber.artikelTerbit)
+        // Di situs mozaik tanpa artikel terbit tidak dirender. Di pratinjau tetap ada (kotak penanda yang bisa diklik untuk
+        // memilih Artikel hero) bersama catatan pilihan yang belum terbit.
+        const pratinjau = opsi.sunting && blok.id ? catatanMozaik(blok, sumber.artikelTerbit) : null
+        if (artikel.length === 0 && !pratinjau) break
+        bagian.push({
+          ...tanda('judul', 'artikelUtama'),
+          jenis: 'mozaik',
+          id,
+          judul: blok.judul?.trim() || null,
+          artikel,
+          tools: blok.tampilkanTools === false ? [] : sumber.tools,
+          ...(pratinjau ? { pratinjau } : {}),
+        })
         break
       }
       case 'stripVideo': {

@@ -7,7 +7,7 @@ import { sumberParameter } from '@/modules/hitung'
 import { ambilIklan } from '@/modules/iklan/data'
 
 import { gabungTerkait, kartuArtikel, MAKS_TERKAIT, pilarRingkas, susunArtikel } from './artikel'
-import { MAKS_RUBRIK_BERANDA, MAKS_TERBARU_BERANDA, MAKS_VIDEO_BERANDA, susunBeranda, susunNewsletter } from './beranda'
+import { idArtikelMozaik, MAKS_RUBRIK_BERANDA, MAKS_TERBARU_BERANDA, MAKS_VIDEO_BERANDA, susunBeranda, susunNewsletter } from './beranda'
 import { kataKueri, MAKS_HASIL_CARI, urutkanHasil } from './cari'
 import { kelompokkanIstilah } from './glosarium'
 import { susunHalaman } from './halaman'
@@ -452,6 +452,7 @@ const POPULATE_BERANDA = {
 export async function ambilBeranda(payload: Payload, opsi: { draf?: boolean; sunting?: boolean } = {}): Promise<BagianBeranda[]> {
   const beranda = await payload.findGlobal({ slug: 'beranda', depth: 2, populate: POPULATE_BERANDA, draft: opsi.draf })
   const tataLetak = beranda.tataLetak ?? []
+  const artikelTerbit = opsi.draf ? await idTerbit(payload, idArtikelMozaik(tataLetak)) : undefined
   const newsletter = await payload.findGlobal({ slug: 'newsletter', depth: 0 })
   const kelompokTools = await ambilTools(payload)
   return susunBeranda(tataLetak, {
@@ -463,7 +464,25 @@ export async function ambilBeranda(payload: Payload, opsi: { draf?: boolean; sun
     rubrik: await ambilRubrikBeranda(payload, pilarBarisRubrik(tataLetak)),
     newsletter: susunNewsletter(newsletter, (await ambilFitur(payload)).newsletter),
     iklan: await ambilIklan(payload),
+    artikelTerbit,
   }, { sunting: opsi.sunting })
+}
+
+/**
+ * Id artikel yang sudah terbit di antara `id`. Dibaca dari dokumen utama (bukan versi draf): menyimpan draf atas artikel
+ * yang sudah terbit tidak mengubah dokumen utama, jadi artikel itu tetap terhitung terbit.
+ */
+async function idTerbit(payload: Payload, id: number[]): Promise<Set<number>> {
+  if (id.length === 0) return new Set()
+  const { docs } = await payload.find({
+    collection: 'artikel',
+    where: { and: [{ id: { in: id } }, { _status: { equals: 'published' } }] },
+    depth: 0,
+    limit: id.length,
+    pagination: false,
+    select: { slug: true },
+  })
+  return new Set(docs.map((d) => d.id))
 }
 
 /**

@@ -8,6 +8,17 @@ Setiap pembaruan yang dikirim ke pemilik punya nomor versi `vX.Y.Z`, dipakai di 
 
 Versi yang terpasang di komputer: jalankan `git describe --tags` di folder proyek. Versi yang jalan di Vercel: lihat commit deploy di Deployments, sama dengan commit tag versinya.
 
+## v1.10.1 (27 Desember 2026)
+
+Perbaikan **Artikel hero**: kartu besar tidak tampil karena artikel yang terpilih masih draf.
+
+- **Isian Artikel hero sekarang hanya menawarkan artikel yang sudah terbit.** Sebelumnya draf dari paket konten awal ikut ditawarkan, padahal judulnya mirip artikel terbit (contohnya dua artikel cicilan KPR). Draf tidak pernah tampil di situs, jadi kartu besar ikut hilang.
+- **Pratinjau Beranda memberi tahu yang belum terbit.** Di atas mozaik tampil catatan berisi judul Artikel hero dan artikel daftar yang masih draf. Bila tidak ada satu pun artikel terbit di blok itu, pratinjau menampilkan kotak **Pilih artikel hero** yang bisa diklik untuk memilih artikel terbit. Catatan dan kotak ini hanya ada di pratinjau, tidak di situs.
+- Pratinjau kini menghitung artikel yang sudah terbit dengan benar walau artikel itu sedang punya perubahan draf yang belum diterbitkan.
+- Bila Artikel hero kemudian ditarik dari terbit, Beranda tetap bisa disimpan dan kartu besar kembali ke artikel terbit pertama di daftar.
+- Daftar Artikel mozaik tetap boleh berisi draf (misalnya draf paket yang sedang direview). Draf itu baru tampil setelah diterbitkan.
+- Tanpa migrasi database dan tanpa dependensi baru.
+
 ## v1.10.0 (27 Desember 2026)
 
 **Artikel hero beranda** bisa kamu atur dan ganti sendiri. Tampilan beranda tetap sama, yang berubah hanya cara memilih artikel di kartu paling besar di bawah judul "INTINYA DULU.".

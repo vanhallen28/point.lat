@@ -188,10 +188,16 @@ export type ItemToolsPilar = ItemTools & { pilar: PilarRingkas }
  */
 export type SuntingTeks = Partial<Record<'judul' | 'subjudul' | 'teks' | 'artikelUtama', string>>
 
+/**
+ * Catatan mozaik di halaman pratinjau (spesifikasi §29): judul Artikel hero dan artikel daftar yang dipilih tetapi belum
+ * terbit, jadi tidak tampil di situs.
+ */
+export type CatatanMozaik = { heroBelumTerbit: string | null; belumTerbit: string[] }
+
 /** Bagian beranda siap render, urut sesuai global `beranda`. `id` dari blok Payload. `sunting` hanya di pratinjau. */
 export type BagianBeranda = { sunting?: SuntingTeks } & (
   | { jenis: 'hero'; id: string; judul: string; subjudul: string | null; placeholder: string }
-  | { jenis: 'mozaik'; id: string; judul: string | null; artikel: KartuArtikel[]; tools: ItemTools[] }
+  | { jenis: 'mozaik'; id: string; judul: string | null; artikel: KartuArtikel[]; tools: ItemTools[]; pratinjau?: CatatanMozaik }
   | { jenis: 'video'; id: string; judul: string; video: KartuVideo[] }
   | { jenis: 'terbaru'; id: string; judul: string; artikel: KartuArtikel[]; newsletter: DataNewsletter | null; peringkat: boolean }
   | { jenis: 'rubrik'; id: string; baris: BarisRubrik[] }

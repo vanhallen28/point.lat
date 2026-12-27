@@ -721,10 +721,12 @@ Ada satu migrasi (`artikel_hero`: kolom Artikel hero di blok Mozaik pilihan reda
 3. **Lewat Pratinjau langsung:** tekan Pratinjau langsung, klik kartu besar berlabel **Ganti artikel hero**, cari judulnya, lalu pilih. Bar hitam menulis "Tersimpan, sudah tampil di situs." **Esc** atau **Batal** menutup tanpa perubahan.
 4. Mengosongkan Artikel hero (tanda silang di isiannya) lalu menerbitkan mengembalikan kartu besar ke artikel pertama daftar.
 5. Bila artikel hero ditarik dari terbit, kartu besar otomatis kembali ke artikel pertama daftar; isian Artikel hero tetap berisi artikel itu sampai diganti.
+6. Sejak v1.10.1 isian Artikel hero hanya menawarkan artikel terbit. Di pratinjau, catatan di atas mozaik menyebut artikel pilihan yang masih draf, dan bila tidak ada satu pun yang terbit tampil kotak **Pilih artikel hero** untuk memilih artikel terbit.
 
 Bila ada yang salah:
 
 - Dialog menulis "Daftar artikel tidak bisa dimuat": sesi admin habis; masuk ulang lalu buka pratinjau lagi.
+- Kartu besar tidak tampil sama sekali dan di bawah judul langsung "Tulisan terbaru": semua artikel di blok mozaik masih draf (terjadi 27 Desember 2026: Artikel hero dan kelima artikel daftar adalah draf paket). Pilih artikel terbit di Artikel hero, atau terbitkan drafnya.
 - Kartu besar tidak berubah setelah dipilih: lihat pesan di bar pratinjau dan isian bertanda merah di form (misalnya daftar Artikel kosong, padahal wajib minimal satu).
 - Build gagal di migrasi `artikel_hero`: lihat log build di Vercel, Deployments. Deploy lama tetap melayani; migrasi diulang otomatis di deploy berikutnya.
 
@@ -799,6 +801,7 @@ Lalu Docker Desktop boleh di-uninstall dari folder Applications. Bila Docker sud
 
 | Tanggal | Oleh | Catatan |
 |---|---|---|
+| 27 Desember 2026 | Sesi Claude (v1.10.1) | Bagian R: Artikel hero hanya artikel terbit, catatan draf dan kotak Pilih artikel hero di pratinjau, baris pemecahan masalah mozaik yang tidak tampil. |
 | 27 Desember 2026 | Sesi Claude (v1.10.0) | Ditambah bagian R: Artikel hero beranda lewat form dan lewat Pratinjau langsung, migrasi `artikel_hero` dipasang build, dan pesan galat. |
 | 27 Desember 2026 | Sesi Claude (v1.9.0) | Ditambah bagian Q: membuka pratinjau langsung, mengubah teks di form atau di pratinjau, Beranda langsung terbit, dan pesan galat. |
 | 27 Desember 2026 | Sesi Claude (v1.7.0) | Ditambah bagian P: cek setelah deploy, memasang pixel, event konversi, banner sponsor, dan saklar utama. Dua baris pemecahan masalah; baris deploy Blocked diberi catatan bahwa semua deploy sampai v1.6.0 Ready. Rilis didorong sesi Claude atas permintaan pemilik. |

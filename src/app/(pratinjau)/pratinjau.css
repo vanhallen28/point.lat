@@ -52,6 +52,43 @@ html[data-sunting-aktif] [data-ganti-artikel]::before {
   font-weight: 700;
 }
 
+/*
+ * Mozaik tanpa artikel terbit (v1.10.1): kotak penanda yang bisa diklik untuk memilih Artikel hero, dan catatan pilihan
+ * yang belum terbit. Keduanya hanya dirender di halaman pratinjau.
+ */
+.pratinjau-mozaik-kosong {
+  display: grid;
+  align-content: center;
+  min-height: 12rem;
+  padding: calc(var(--ruang-6) + var(--ruang-4)) var(--ruang-4) var(--ruang-4);
+  border: var(--garis-tipis) dashed var(--teks-sekunder);
+  border-radius: var(--radius-kartu);
+  background: var(--permukaan);
+  color: var(--teks);
+  line-height: 1.5;
+}
+
+html[data-sunting-aktif] .pratinjau-mozaik-kosong[data-ganti-artikel]::before {
+  content: 'Pilih artikel hero';
+}
+
+.pratinjau-catatan {
+  display: grid;
+  gap: var(--ruang-1);
+  margin-block: var(--ruang-3);
+  padding: var(--ruang-3) var(--ruang-4);
+  border-left: var(--garis-tebal) solid var(--teks);
+  background: var(--permukaan);
+  color: var(--teks);
+  font-size: var(--teks-label);
+  line-height: 1.5;
+}
+
+.pratinjau-catatan ul {
+  margin: 0;
+  padding-left: var(--ruang-4);
+}
+
 .pratinjau-bar {
   position: sticky;
   top: 0;

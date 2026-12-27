@@ -4,7 +4,7 @@ import { pakaiPemicuRevalidasi } from '@/hooks/revalidasiPublik'
 import { ambilBeranda, ambilPopuler } from '@/modules/konten/data'
 
 import { dataArtikelTerbit, siapkanRelasiArtikel } from './fixtures'
-import { getTestPayload } from './helpers'
+import { getTestPayload, unik } from './helpers'
 
 describe('beranda dari global', () => {
   let tag: string[] = []
@@ -57,6 +57,54 @@ describe('beranda dari global', () => {
     expect(terbaru.jenis === 'terbaru' && terbaru.artikel.map((k) => k.id)).not.toContain(pilihan.id)
     await payload.updateGlobal({ slug: 'newsletter', data: { cara: 'form' } })
     await payload.updateGlobal({ slug: 'fitur', data: { newsletter: false } })
+  })
+
+  it('pratinjau (draf): artikel terbit yang punya draf baru tetap tampil; Artikel hero draf dicatat; mozaik tanpa artikel terbit menjadi kotak pilih hero', async () => {
+    const payload = await getTestPayload()
+    const relasi = await siapkanRelasiArtikel(payload)
+    const terbit = await payload.create({ collection: 'artikel', data: dataArtikelTerbit(relasi) })
+    // Draf baru di atas artikel terbit: versi terakhirnya berstatus draf, dokumen utamanya tetap terbit.
+    await payload.update({ collection: 'artikel', id: terbit.id, draft: true, data: { judul: 'Judul draf baru', _status: 'draft' } })
+    const judulDraf = unik('Draf paket')
+    const draf = await payload.create({ collection: 'artikel', draft: true, data: { ...dataArtikelTerbit(relasi), judul: judulDraf, _status: 'draft' } })
+    await payload.updateGlobal({
+      slug: 'beranda',
+      data: {
+        tataLetak: [
+          { blockType: 'heroBeranda', judul: 'Intinya dulu.' },
+          { blockType: 'mozaikPilihan', artikelUtama: draf.id, artikel: [draf.id, terbit.id] },
+        ],
+      },
+    })
+    const situs = await ambilBeranda(payload)
+    const [, mozaikSitus] = situs
+    expect(mozaikSitus.jenis === 'mozaik' && mozaikSitus.artikel.map((k) => k.id)).toEqual([terbit.id])
+    expect(mozaikSitus.jenis === 'mozaik' && 'pratinjau' in mozaikSitus).toBe(false)
+
+    const [, mozaik] = await ambilBeranda(payload, { draf: true, sunting: true })
+    expect(mozaik.jenis === 'mozaik' && mozaik.artikel.map((k) => k.id)).toEqual([terbit.id])
+    expect(mozaik.jenis === 'mozaik' && mozaik.artikel[0].judul).toBe('Judul draf baru')
+    expect(mozaik.jenis === 'mozaik' && mozaik.pratinjau).toEqual({ heroBelumTerbit: judulDraf, belumTerbit: [] })
+
+    await payload.updateGlobal({ slug: 'beranda', data: { tataLetak: [{ blockType: 'heroBeranda', judul: 'Intinya dulu.' }, { blockType: 'mozaikPilihan', artikel: [draf.id] }] } })
+    expect((await ambilBeranda(payload)).map((b) => b.jenis)).toEqual(['hero'])
+    const [, kosong] = await ambilBeranda(payload, { draf: true, sunting: true })
+    expect(kosong).toMatchObject({ jenis: 'mozaik', artikel: [], pratinjau: { heroBelumTerbit: null, belumTerbit: [judulDraf] } })
+    expect(kosong.sunting?.artikelUtama).toMatch(/^tataLetak\[[^\]]+\]\.artikelUtama$/)
+  })
+
+  it('Artikel hero yang ditarik dari terbit tidak menahan simpan Beranda', async () => {
+    const payload = await getTestPayload()
+    const relasi = await siapkanRelasiArtikel(payload)
+    const hero = await payload.create({ collection: 'artikel', data: dataArtikelTerbit(relasi) })
+    const lain = await payload.create({ collection: 'artikel', data: dataArtikelTerbit(relasi) })
+    await payload.updateGlobal({ slug: 'beranda', data: { tataLetak: [{ blockType: 'mozaikPilihan', artikelUtama: hero.id, artikel: [lain.id] }] } })
+    await payload.update({ collection: 'artikel', id: hero.id, data: { _status: 'draft' } })
+    await expect(
+      payload.updateGlobal({ slug: 'beranda', data: { tataLetak: [{ blockType: 'mozaikPilihan', judul: 'Pilihan', artikelUtama: hero.id, artikel: [lain.id] }] } }),
+    ).resolves.toBeTruthy()
+    const mozaik = (await ambilBeranda(payload)).find((b) => b.jenis === 'mozaik')
+    expect(mozaik?.jenis === 'mozaik' && mozaik.artikel.map((k) => k.id)).toEqual([lain.id])
   })
 
   it('baris rubrik pilar pilihan: tulisan terbit pilarnya di luar mozaik, kartu membawa gambar, tanggal, dan penulis', async () => {
