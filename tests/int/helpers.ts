@@ -5,7 +5,17 @@ let cached: Payload | undefined
 
 export async function getTestPayload(): Promise<Payload> {
   if (!cached) {
-    cached = await getPayload({ config: await config })
+    const payload = await getPayload({ config: await config })
+    // Pengguna pertama otomatis admin (`tetapkanPeranAwal`). Di database tes kosong (CI) editor pertama buatan tes
+    // akan menjadi admin dan tes hak akses editor gagal menurut urutan berkas, jadi satu admin dasar dibuat dulu.
+    const { totalDocs } = await payload.count({ collection: 'pengguna' })
+    if (totalDocs === 0) {
+      await payload.create({
+        collection: 'pengguna',
+        data: { nama: 'Admin tes', email: 'admin-dasar@tes.point', password: 'admin-dasar-tes-rahasia-panjang', peran: 'admin' },
+      })
+    }
+    cached = payload
   }
   return cached
 }
