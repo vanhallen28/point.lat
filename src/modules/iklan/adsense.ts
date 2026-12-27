@@ -1,4 +1,4 @@
-import type { SlotSiap } from './tipe'
+import type { SlotAdsense } from './tipe'
 
 /**
  * Kode iklan AdSense (Bantuan AdSense "Kode unit iklan display"): satu skrip `adsbygoogle.js?client=` per
@@ -15,7 +15,7 @@ export function urlSkrip(klien: string): string {
 }
 
 /** Atribut elemen `<ins>` satu unit berukuran tetap; `data-adtest="on"` hanya di mode uji. */
-export function atributUnit(slot: Pick<SlotSiap, 'lebar' | 'tinggi' | 'klien' | 'unit' | 'uji'>): Record<string, string> {
+export function atributUnit(slot: Pick<SlotAdsense, 'lebar' | 'tinggi' | 'klien' | 'unit' | 'uji'>): Record<string, string> {
   return {
     class: 'adsbygoogle',
     style: `display:inline-block;width:${slot.lebar}px;height:${slot.tinggi}px`,

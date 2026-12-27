@@ -15,10 +15,22 @@ const LABEL: Record<PilihanPersetujuan, string> = { perlu: 'Hanya yang perlu', s
  * (tidak menutupi isi). Tampil atau tersembunyi lewat CSS dari atribut `<html>` yang ditulis skrip awal,
  * jadi markup sama untuk semua pengunjung (halaman tetap ISR) dan tidak ada pergeseran tata letak saat
  * halaman dimuat. Dua pilihan setara; tombol "Pengaturan cookie" di footer membukanya lagi, dengan fokus
- * pindah ke banner dan kembali ke tombol itu setelah memilih atau menekan Escape.
+ * pindah ke banner dan kembali ke tombol itu setelah memilih atau menekan Escape. Judul dan isi bisa diganti pemilik di
+ * panel Iklan & Ads (spesifikasi §28).
  */
-export function PanelPersetujuan({ kebijakan, iklan = true, layanan = [] }: { kebijakan: string; iklan?: boolean; layanan?: string[] }) {
-  const teks = teksPersetujuan({ iklan, layanan })
+export function PanelPersetujuan({
+  kebijakan,
+  iklan = true,
+  layanan = [],
+  teks: teksTetap,
+}: {
+  kebijakan: string
+  iklan?: boolean
+  layanan?: string[]
+  /** Teks yang sudah disusun layout (isian pemilik di panel Iklan & Ads atau teks otomatis). */
+  teks?: { judul: string; isi: string }
+}) {
+  const teks = teksTetap ?? teksPersetujuan({ iklan, layanan })
   const panel = useRef<HTMLElement>(null)
   const pembuka = useRef<HTMLElement | null>(null)
   const [sekarang, setSekarang] = useState<PilihanPersetujuan | null>(null)

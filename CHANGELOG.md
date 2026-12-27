@@ -8,6 +8,21 @@ Setiap pembaruan yang dikirim ke pemilik punya nomor versi `vX.Y.Z`, dipakai di 
 
 Versi yang terpasang di komputer: jalankan `git describe --tags` di folder proyek. Versi yang jalan di Vercel: lihat commit deploy di Deployments, sama dengan commit tag versinya.
 
+## v1.7.0 (27 Desember 2026)
+
+Panel **Iklan & Ads** di admin, seperti contoh yang kamu kirim: satu halaman untuk pixel dan tag, kode khusus, event konversi, verifikasi domain, persetujuan cookie, Google AdSense, banner sponsor, dan Laporan.
+
+- **Tampilan panel:** menu bagian di kiri dengan ikon, kartu penjelasan di atas setiap bagian, tombol **Laporan** di kanan atas, dan bar simpan di bawah ("Tersimpan 12.16 · sudah tampil di situs"). Bisa dibuka lewat `/admin/iklan` atau menu Tampilan, Iklan & Ads.
+- **Status:** saklar utama **Aktifkan iklan & pelacakan di situs** untuk menghentikan sementara semuanya tanpa menghapus pengaturan, plus ringkasan apa saja yang aktif.
+- **Pixel dan tag cukup dengan ID:** Google Analytics 4, Google Tag Manager, Google Ads, Meta Pixel (Facebook dan Instagram), TikTok Pixel, Pinterest, LinkedIn, X, Snapchat, Microsoft Clarity, dan Microsoft Advertising. Kode pemasangnya ditulis situs. Semuanya baru dimuat setelah pembaca memilih **Izinkan semua**, dan disebut di banner cookie.
+- **Event konversi:** daftar newsletter, kirim form kontak, pakai kalkulator, dan klik banner sponsor dikirim ke layanan yang terpasang (nama event bisa diubah; kosong memakai nama bawaan) dan dihitung di Laporan.
+- **Kode khusus:** pengganti Kode sematan. Kode lamamu dipindahkan otomatis.
+- **Verifikasi domain:** Google, Bing, Meta, Pinterest, dan Yandex. Boleh tempel seluruh tag `<meta>`. Kode Google dan Bing dari Pengaturan SEO dipindahkan otomatis. Tag `google-adsense-account` dipasang otomatis dari ID penerbit AdSense.
+- **Persetujuan cookie:** judul dan isi banner bisa kamu tulis sendiri, dengan pratinjau.
+- **Banner sponsor:** gambar dan tautan dari sponsor langsung di posisi slot iklan (artikel, rubrik, tools, beranda), dengan tanggal mulai dan selesai. Selama tayang, banner menggantikan AdSense di posisi itu dan tidak menunggu persetujuan cookie.
+- **Laporan:** tayangan, klik, dan rasio klik banner sponsor, jumlah event konversi per hari dan per peristiwa, perbandingan dengan periode sebelumnya (7, 30, atau 90 hari), dan tautan ke dasbor tiap layanan. Dihitung situs sendiri tanpa cookie dan tanpa IP.
+- Database: migrasi `iklan_ads` dijalankan otomatis saat build Vercel; tidak ada SQL yang perlu dijalankan manual. Tanpa dependensi baru.
+
 ## v1.6.0 (10 November 2026)
 
 Otomasi artikel: AI mengusulkan topik dan menulis draf lengkap, kamu menyetujui dan mereview, lalu draf terbit sendiri di slot jadwal yang kamu atur dan langsung dikabarkan ke Google. Pembaruan ini juga membawa semua isi v1.5.0 (statistik kunjungan) bila belum terpasang.

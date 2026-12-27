@@ -15,6 +15,7 @@ import {
   blok,
   gambar,
   h2,
+  AKHIR_CONTOH,
   HARI_CONTOH,
   isi,
   JUDUL_PANDUAN,
@@ -428,7 +429,7 @@ await payload.updateGlobal({
 for (const [path, klik7] of KLIK_CONTOH) {
   await payload.create({
     collection: 'analitik-halaman',
-    data: { path, klik7, impresi7: klik7 * 10, klik28: klik7 * 4, impresi28: klik7 * 40, ctr28: 0.1, posisi28: 6.4, sampai: '2026-11-02' },
+    data: { path, klik7, impresi7: klik7 * 10, klik28: klik7 * 4, impresi28: klik7 * 40, ctr28: 0.1, posisi28: 6.4, sampai: AKHIR_CONTOH },
   })
 }
 for (const hari of HARI_CONTOH) await payload.create({ collection: 'analitik-situs', data: hari })
@@ -438,7 +439,7 @@ await payload.create({
   data: {
     jenis: 'analitik',
     status: 'berhasil',
-    pesan: 'Data sampai 2026-11-02: 7 halaman.',
+    pesan: `Data sampai ${AKHIR_CONTOH}: 7 halaman.`,
     selesai: new Date().toISOString(),
     berikutnya: new Date(Date.now() + 86_400_000).toISOString(),
   },

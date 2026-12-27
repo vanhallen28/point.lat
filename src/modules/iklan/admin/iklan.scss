@@ -1,11 +1,500 @@
-// Komponen global Iklan. Variabel tema Payload supaya ikut mode terang dan gelap; teks memakai warna teks
-// utama (kontras penuh).
+// Panel Iklan & Ads (spesifikasi §28): menu kiri berikon dari tab Payload, kartu kepala per bagian, saklar, ringkasan,
+// dan bar simpan di bawah. Mengikuti token ruang redaksi (`custom.scss`), jadi ikut tema terang dan gelap. Warna
+// keadaan selalu bersama ikon dan label.
+@use 'ikon-iklan' as *;
+
+.iklan-deskripsi {
+  margin: 4px 0 0;
+  max-width: 64ch;
+  color: var(--theme-elevation-650);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.iklan-laporan-tombol {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--redaksi-garis);
+  border-radius: 999px;
+  background: var(--redaksi-kartu);
+  color: var(--redaksi-teks);
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    border-color: var(--theme-elevation-400);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--redaksi-aksi);
+    outline-offset: 2px;
+  }
+}
+
+// Tab Payload menjadi menu kiri: kisi dua kolom di layar lebar, strip bergulir di layar sempit.
+.tabs-field.iklan-panel {
+  margin: calc(var(--base) * 1) 0 0;
+
+  > .tabs-field__tabs-wrap {
+    margin-bottom: 16px;
+    padding: 8px;
+    border: 1px solid var(--redaksi-garis);
+    border-radius: 16px;
+    background: var(--redaksi-kartu);
+  }
+
+  .tabs-field__tabs {
+    display: flex;
+    gap: 4px;
+    min-width: 0;
+    border-bottom: 0;
+
+    &::before,
+    &::after {
+      display: none;
+    }
+  }
+
+  .tabs-field__tab-button {
+    position: relative;
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    min-height: 52px;
+    margin: 0;
+    padding: 8px 12px 8px 58px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--redaksi-teks);
+    font-family: var(--font-body);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.3;
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+    // Payload meredupkan tab yang tidak aktif (opacity) dan memakai ::after sebagai garis bawah; di menu kiri semua tab
+    // terbaca penuh dan ::after menjadi ikon.
+    opacity: 1;
+
+    // Kotak ikon (::before) dan ikon (::after, mask SVG berwarna teks).
+    &::before {
+      content: '';
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      width: 36px;
+      height: 36px;
+      margin-top: -18px;
+      border-radius: 10px;
+      background: var(--redaksi-garis-lembut);
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      left: 18px;
+      right: auto;
+      top: 50%;
+      bottom: auto;
+      width: 20px;
+      height: 20px;
+      margin-top: -10px;
+      background-color: currentColor;
+      opacity: 1;
+      mask: center / 20px 20px no-repeat;
+    }
+
+    @each $nomor, $ikon in $ikon-bagian-iklan {
+      &:nth-of-type(#{$nomor})::after {
+        mask-image: $ikon;
+      }
+    }
+
+    &:hover {
+      background: var(--redaksi-garis-lembut);
+      opacity: 1;
+
+      &::after {
+        opacity: 1;
+      }
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--redaksi-aksi);
+      outline-offset: -2px;
+    }
+
+    &--active {
+      background: var(--redaksi-garis-lembut);
+      box-shadow: inset 3px 0 0 var(--redaksi-teks);
+
+      &::before {
+        background: var(--redaksi-teks);
+      }
+
+      &::after {
+        background-color: var(--redaksi-kartu);
+      }
+    }
+
+    // Pil jumlah galat Payload tetap di ujung kanan tombol.
+    .error-pill {
+      margin-left: auto;
+    }
+  }
+
+  .tabs-field__content-wrap {
+    min-width: 0;
+    padding: 0;
+  }
+
+  // Tombol "Tambah Kode/Slot/Banner" bawaan Payload memakai elevation-400 (gagal kontras di kartu putih).
+  .array-field__add-row.btn {
+    --btn-color: var(--theme-elevation-650);
+  }
+
+  // Isi tab: setiap field tingkat atas menjadi kartu putih seperti contoh pemilik.
+  .tabs-field__tab > .render-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    > .field-type:not(.ui),
+    > .iklan-ringkasan,
+    > .iklan-pratinjau-banner,
+    > .iklan-petunjuk,
+    > .iklan-adstxt {
+      margin: 0;
+      padding: 20px;
+      border: 1px solid var(--redaksi-garis);
+      border-radius: 16px;
+      background: var(--redaksi-kartu);
+    }
+  }
+
+  @container (min-width: 900px) {
+    display: grid;
+    grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+
+    > .tabs-field__tabs-wrap {
+      position: sticky;
+      top: calc(var(--doc-controls-height, 64px) + 16px);
+      margin-bottom: 0;
+      overflow: visible;
+    }
+
+    .tabs-field__tabs {
+      flex-direction: column;
+    }
+
+    .tabs-field__tab-button {
+      width: 100%;
+      white-space: normal;
+    }
+  }
+}
+
+// Area form dokumen menjadi kontainer, supaya kisi panel mengikuti lebar area isi (bukan lebar layar).
+.document-fields__main:has(.iklan-panel) {
+  container-type: inline-size;
+}
+
+.iklan-kepala {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  padding: 20px;
+  border: 1px solid var(--redaksi-garis);
+  border-radius: 16px;
+  background: var(--redaksi-kartu);
+}
+
+.iklan-kepala__ikon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--redaksi-teks);
+  color: var(--redaksi-kartu);
+
+  svg {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+.iklan-kepala__judul {
+  margin: 0 0 4px;
+  color: var(--redaksi-teks);
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+.iklan-kepala__isi {
+  margin: 0;
+  max-width: 72ch;
+  color: var(--theme-elevation-650);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+// Saklar utama: checkbox Payload digambar sebagai saklar geser.
+.iklan-saklar {
+  .checkbox-input {
+    align-items: center;
+  }
+
+  .checkbox-input__input {
+    width: 52px;
+    height: 30px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--theme-elevation-250);
+    box-shadow: none;
+    transition: background-color 150ms ease;
+
+    &::after {
+      content: '';
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+      transition: transform 150ms ease;
+    }
+  }
+
+  .checkbox-input__icon {
+    display: none;
+  }
+
+  .checkbox-input--checked .checkbox-input__input {
+    background: var(--redaksi-teks);
+
+    &::after {
+      transform: translateX(22px);
+    }
+  }
+
+  label.field-label {
+    padding-left: 12px;
+    color: var(--redaksi-teks);
+    font-size: 17px;
+    font-weight: 700;
+  }
+
+  .field-description {
+    margin: 8px 0 0 64px;
+    font-size: 15px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .checkbox-input__input,
+    .checkbox-input__input::after {
+      transition: none;
+    }
+  }
+}
+
+.iklan-catatan {
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-size: 15px;
+  line-height: 1.5;
+
+  &--mati {
+    background: var(--redaksi-garis-lembut);
+    color: var(--redaksi-teks);
+  }
+
+  &--perlu {
+    background: var(--redaksi-waspada-latar, #fff4d6);
+    color: var(--redaksi-waspada-teks, #6e4a00);
+
+    a {
+      color: inherit;
+      font-weight: 700;
+    }
+  }
+}
+
+.iklan-ringkasan__daftar {
+  display: grid;
+  gap: 0;
+  margin: 0;
+}
+
+.iklan-ringkasan__baris {
+  display: grid;
+  grid-template-columns: minmax(120px, 180px) minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--redaksi-garis-lembut);
+
+  &:first-child {
+    border-top: 0;
+  }
+
+  dt {
+    color: var(--redaksi-teks);
+    font-weight: 700;
+  }
+
+  dd {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    align-items: center;
+    margin: 0;
+    color: var(--theme-elevation-650);
+  }
+}
+
+.iklan-ringkasan__teks {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.iklan-tanda {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+
+  &--nyala {
+    background: var(--redaksi-baik-latar, #e3f4e1);
+    color: var(--redaksi-baik-teks, #006300);
+  }
+
+  &--perlu {
+    background: var(--redaksi-waspada-latar, #fff4d6);
+    color: var(--redaksi-waspada-teks, #6e4a00);
+  }
+
+  &--mati {
+    background: var(--redaksi-garis-lembut);
+    color: var(--redaksi-teks);
+  }
+}
+
+// Ikon keadaan: titik penuh (nyala), segitiga (perlu diatur), lingkaran kosong (mati).
+.iklan-tanda__ikon {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+
+  .iklan-tanda--perlu & {
+    border-radius: 0;
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+    width: 10px;
+    height: 9px;
+  }
+
+  .iklan-tanda--mati & {
+    background: transparent;
+    box-shadow: inset 0 0 0 1.5px currentColor;
+  }
+}
+
+.iklan-pratinjau-banner__label {
+  margin: 0 0 12px;
+  color: var(--redaksi-teks);
+  font-weight: 700;
+}
+
+.iklan-pratinjau-banner__kartu {
+  padding: 16px;
+  border: 1px solid var(--redaksi-garis);
+  border-radius: 12px;
+  background: var(--redaksi-bidang);
+  color: var(--redaksi-teks);
+  font-size: 14px;
+  line-height: 1.5;
+
+  p {
+    margin: 0 0 8px;
+  }
+}
+
+.iklan-pratinjau-banner__judul {
+  font-weight: 700;
+}
+
+.iklan-pratinjau-banner__tombol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+
+  span {
+    padding: 8px 14px;
+    border: 1px solid var(--redaksi-teks);
+    border-radius: 999px;
+    font-weight: 600;
+  }
+}
+
+// Grup event konversi: judul grup lebih tegas dan jarak antargrup.
+.iklan-event {
+  margin-bottom: 8px;
+
+  > .group-field__wrap > .group-field__header {
+    margin-bottom: 8px;
+  }
+}
+
+.iklan-bar {
+  position: sticky;
+  bottom: 16px;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 24px;
+  padding: 12px 12px 12px 20px;
+  border: 1px solid var(--redaksi-garis);
+  border-radius: 16px;
+  background: var(--redaksi-kartu);
+  box-shadow: var(--redaksi-bayang);
+
+  .btn {
+    margin: 0;
+  }
+}
+
+.iklan-bar__teks {
+  margin: 0;
+  color: var(--redaksi-baik-teks, #006300);
+  font-weight: 700;
+
+  &--berubah {
+    color: var(--redaksi-waspada-teks, #6e4a00);
+  }
+}
+
+// Komponen lama (petunjuk AdSense, pratinjau ads.txt).
 .iklan-petunjuk,
 .iklan-adstxt {
-  margin: 0 0 calc(var(--base) * 1.25);
-  padding: calc(var(--base) * 0.75);
-  border: 1px solid var(--theme-elevation-150);
-  border-radius: 14px;
   color: var(--theme-text);
   font-size: 14px;
   line-height: 1.5;
@@ -29,4 +518,51 @@
 
 .iklan-adstxt__judul {
   font-weight: 700;
+}
+
+// Halaman Laporan. Grafik dibatasi tingginya, jadi teks sumbu tidak membesar di layar lebar.
+.iklan-grafik {
+  // Tabel pembaca layar (absolut) tetap selebar isinya; dipotong figure supaya halaman tidak melebar di HP.
+  overflow: hidden;
+
+  svg {
+    max-height: 220px;
+  }
+}
+
+.iklan-laporan-aksi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.iklan-laporan-kisi {
+  margin-top: calc(var(--base) * 1.5);
+}
+
+.iklan-laporan-posisi {
+  display: block;
+  color: var(--theme-elevation-650);
+  font-size: 13px;
+}
+
+.iklan-laporan-layanan {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 14px;
+    border: 1px solid var(--redaksi-garis);
+    border-radius: 999px;
+    text-decoration: none;
+    font-weight: 600;
+  }
 }

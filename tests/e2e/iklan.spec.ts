@@ -50,6 +50,8 @@ test.beforeEach(async ({ page }) => {
 test('admin global Iklan: petunjuk terbaca dan pratinjau ads.txt mengikuti isian sebelum disimpan', async ({ page }) => {
   await page.request.post('/api/pengguna/login', { data: ADMIN_E2E })
   await page.goto('/admin/globals/iklan')
+  // Sejak v1.7.0 pengaturan AdSense ada di bagian Google AdSense panel Iklan & Ads.
+  await page.getByRole('button', { name: 'Google AdSense', exact: true }).click()
   await expect(page.locator('.iklan-petunjuk')).toContainText('Iklan hanya dimuat untuk pengunjung yang memilih Izinkan semua di banner cookie.')
   const pratinjau = page.getByRole('region', { name: 'Isi /ads.txt setelah disimpan' }).locator('pre')
   const idPenerbit = page.getByLabel('ID penerbit AdSense (ca-pub-...)')

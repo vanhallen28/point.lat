@@ -15,7 +15,7 @@ const SEJAM = 3600
  * dibuang hook global `iklan`, dan tag `halaman` dibuang saat halaman statis terbit, batal terbit, atau dihapus
  * (status Kebijakan Privasi ikut menentukan `iklanSiap`), jadi semua halaman yang memakainya dirender ulang.
  */
-export const muatIklan = unstable_cache(async () => ambilIklan(await getPayload({ config })), ['iklan', 'pengaturan'], {
+export const muatIklan = unstable_cache(async () => ambilIklan(await getPayload({ config })), ['iklan', 'pengaturan', 'v1.7'], {
   tags: [TAG.iklan, TAG.koleksi('halaman')],
   revalidate: SEJAM,
 })

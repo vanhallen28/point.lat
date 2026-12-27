@@ -1,5 +1,9 @@
 import type { IsiDokumen } from '@/modules/seo/lexical'
 
+import type { KodeTerpasang } from '@/modules/sematan/tipe'
+
+import { susunPelacak } from './pelacak'
+import { pilihSponsor } from './sponsor'
 import { DIMENSI_IKLAN, LABEL_POSISI_IKLAN, LABEL_POSISI_SINGKAT, POSISI_IKLAN, type PengaturanIklan, type PosisiIklan, type SlotSiap } from './tipe'
 
 /**
@@ -40,7 +44,9 @@ export const PESAN_KEBIJAKAN_PRIVASI =
  * banner, pemuat, dan slot ikut tidak tampil, juga bila halaman itu ditarik dari terbit setelah iklan menyala.
  */
 export function iklanSiap(p: PengaturanIklan | null | undefined): p is PengaturanIklan & { idPenerbit: string } {
-  return Boolean(p?.aktif && p.kebijakanTerbit && p.penyedia === 'adsense' && p.idPenerbit && POLA_ID_PENERBIT.test(p.idPenerbit))
+  return Boolean(
+    p?.aktif && p.utama !== false && p.kebijakanTerbit && p.penyedia === 'adsense' && p.idPenerbit && POLA_ID_PENERBIT.test(p.idPenerbit),
+  )
 }
 
 /** Saklar Tampilkan iklan ditolak selama halaman Kebijakan Privasi belum terbit (keputusan pemilik). */
@@ -48,16 +54,25 @@ export function validasiTampilkanIklan(aktif: unknown, kebijakanTerbit: boolean)
   return aktif !== true || kebijakanTerbit ? true : PESAN_KEBIJAKAN_PRIVASI
 }
 
+/** Paragraf iklan tengah artikel dalam batas `PARAGRAF_IKLAN`. */
+export function rapikanParagraf(n: number | null | undefined): number {
+  return Math.min(PARAGRAF_IKLAN.maks, Math.max(PARAGRAF_IKLAN.min, Math.round(n ?? PARAGRAF_IKLAN.bawaan)))
+}
+
 /**
- * Slot aktif untuk satu posisi (dan ID untuk beranda), atau `null`: tidak ada iklan bila global mati,
- * ID penerbit kosong atau salah, slot nonaktif, unitnya salah, atau posisinya tidak cocok.
+ * Isi satu posisi (dan ID untuk beranda), atau `null`. Banner sponsor yang sedang tayang didahulukan (spesifikasi §28):
+ * cukup saklar utama, karena banner tidak memuat skrip pihak ketiga. Selain itu unit AdSense: tidak ada iklan bila
+ * saklar utama atau Tampilkan iklan mati, ID penerbit kosong atau salah, slot nonaktif, unitnya salah, atau posisinya
+ * tidak cocok.
  */
-export function pilihSlot(p: PengaturanIklan | null | undefined, posisi: PosisiIklan, id?: string | null): SlotSiap | null {
+export function pilihSlot(p: PengaturanIklan | null | undefined, posisi: PosisiIklan, id?: string | null, sekarang = new Date()): SlotSiap | null {
+  if (!p || p.utama === false) return null
+  const sponsor = pilihSponsor(p.sponsor, posisi, id, sekarang, rapikanParagraf)
+  if (sponsor) return sponsor
   if (!iklanSiap(p)) return null
   const slot = p.slot.find((s) => s.aktif && s.posisi === posisi && (posisi !== 'beranda' || s.id === id) && POLA_UNIT.test(s.unit))
   if (!slot) return null
   const { lebar, tinggi } = DIMENSI_IKLAN[slot.ukuran]
-  const n = slot.setelahParagraf ?? PARAGRAF_IKLAN.bawaan
   return {
     id: slot.id,
     posisi: slot.posisi,
@@ -66,7 +81,7 @@ export function pilihSlot(p: PengaturanIklan | null | undefined, posisi: PosisiI
     klien: p.idPenerbit,
     unit: slot.unit,
     uji: p.modeUji,
-    setelahParagraf: Math.min(PARAGRAF_IKLAN.maks, Math.max(PARAGRAF_IKLAN.min, Math.round(n))),
+    setelahParagraf: rapikanParagraf(slot.setelahParagraf),
   }
 }
 
@@ -213,4 +228,20 @@ export function isiAdsTxt(p: Pick<PengaturanIklan, 'penyedia' | 'idPenerbit' | '
     baris.push(b)
   }
   return baris.some((b) => !b.startsWith('#')) ? `${baris.join('\n')}\n` : null
+}
+
+/**
+ * Kode yang dipasang pemuat Kode sematan di setiap halaman (spesifikasi §28): pixel dan tag dari ID, lalu Kode khusus.
+ * Kosong bila saklar utama mati. Pixel selalu "Butuh persetujuan", jadi hanya bila Kebijakan Privasi terbit (banner
+ * persetujuan menautkannya); Kode khusus sudah disaring `susunKode` dengan aturan yang sama.
+ */
+export function kodeIklan(p: PengaturanIklan | null | undefined): KodeTerpasang[] {
+  if (!p || p.utama === false) return []
+  const pelacak = p.kebijakanTerbit ? susunPelacak(p.pelacak ?? {}) : []
+  return [...pelacak, ...(p.kodeKhusus ?? [])]
+}
+
+/** Teks banner persetujuan: isian pemilik bila ada, selain itu teks otomatis dari layanan yang dimuat. */
+export function teksBanner(p: PengaturanIklan | null | undefined, otomatis: { judul: string; isi: string }): { judul: string; isi: string } {
+  return { judul: p?.teksBanner?.judul || otomatis.judul, isi: p?.teksBanner?.isi || otomatis.isi }
 }

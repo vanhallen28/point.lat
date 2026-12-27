@@ -507,7 +507,7 @@ Pengiriman email belum ada: saat memilih penyedia (Kit, Mailchimp, atau Brevo), 
 
 ### K5. Tombol bagikan dan Kode sematan (opsional)
 
-Tombol bagikan: centang di Pengaturan, Fitur. Kode sematan: Pengaturan, Kode sematan, tambah kode (misalnya Google Analytics, posisi "Di dalam <head>", jenis Butuh persetujuan, cookie `_ga, _ga_*`). Buka situs di jendela privat: banner cookie menyebut layanan itu, dan kodenya baru jalan setelah "Izinkan semua". Setiap kode menambah waktu muat; periksa Lighthouse (I4) setelah memasangnya.
+Tombol bagikan: centang di Pengaturan, Fitur. Kode sematan (sejak v1.7.0: Iklan & Ads, Kode khusus; untuk Google Analytics cukup isi ID di bagian Google, lihat P2): tambah kode (misalnya Google Analytics, posisi "Di dalam <head>", jenis Butuh persetujuan, cookie `_ga, _ga_*`). Buka situs di jendela privat: banner cookie menyebut layanan itu, dan kodenya baru jalan setelah "Izinkan semua". Setiap kode menambah waktu muat; periksa Lighthouse (I4) setelah memasangnya.
 
 ## L. Paket konten awal (v1.3.0)
 
@@ -656,6 +656,39 @@ Di beranda admin, kartu **Otomasi artikel** menulis "Nyala". Tekan **Minta usula
 - Draf yang tidak kamu inginkan: hapus artikelnya. Usulannya kembali ke Disetujui dan ditulis ulang pada jalan berikutnya; tolak usulannya bila topiknya juga tidak diinginkan.
 - Mematikan semua: matikan **Nyalakan otomasi**. Draf yang sudah terjadwal tetap terbit; keluarkan dulu bila tidak diinginkan.
 
+## P. Panel Iklan & Ads (v1.7.0)
+
+Build Vercel menjalankan migrasi `iklan_ads`: kolom baru di global Iklan, tabel Kode khusus dan Banner sponsor, dan koleksi hitungan `iklan-harian`. Kode sematan lama dipindah ke Kode khusus dan kode verifikasi Google dan Bing dari Pengaturan SEO dipindah ke Verifikasi domain. Tidak ada SQL yang perlu dijalankan manual; menjalankan SQL migrasi sendiri di SQL Editor membuat build gagal karena tabelnya sudah ada.
+
+### P1. Cek setelah deploy
+
+1. Buka `https://point.lat/admin/iklan` (atau menu Tampilan, Iklan & Ads). Halaman berisi menu bagian di kiri, saklar **Aktifkan iklan & pelacakan di situs** menyala, dan ringkasan.
+2. Bila dulu ada Kode sematan: bagian **Kode khusus** berisi kode yang sama. Bila dulu ada kode verifikasi di Pengaturan SEO: bagian **Verifikasi domain** berisi kode yang sama.
+3. Buka situs di jendela privat: tampilan sama dengan sebelum pembaruan.
+
+### P2. Memasang pixel
+
+1. Bagian Google, Meta, TikTok, atau Platform lain: tempel ID saja (contoh format tampil abu-abu di kolom). Simpan.
+2. Halaman Kebijakan Privasi harus terbit; tambahkan paragraf yang menyebut layanan yang dipasang (misalnya Google Analytics dan Meta Pixel), tujuan (mengukur kunjungan dan iklan), dan cara menarik persetujuan (Pengaturan cookie di bawah halaman).
+3. Buka situs di jendela privat: banner cookie menyebut layanan itu. Pilih **Izinkan semua**, lalu cek di alat tiap layanan (Google Tag Assistant, Meta Pixel Helper, TikTok Pixel Helper) bahwa tag terpasang. Dengan **Hanya yang perlu**, tag tidak dimuat.
+
+### P3. Event konversi
+
+1. Bagian **Event konversi**: centang peristiwa yang ingin dikirim. Nama yang dikosongkan memakai nama bawaan (abu-abu). Label Google Ads, ID konversi LinkedIn, dan ID event X dibuat dulu di dasbor layanan itu.
+2. Kirim form kontak atau daftar newsletter di situs (setelah Izinkan semua), lalu cek di DebugView GA4 atau Test events Meta dan TikTok. Hitungannya juga masuk **Laporan** (tanpa perlu Izinkan semua).
+
+### P4. Banner sponsor
+
+1. Unggah gambar banner ke Media dengan ukuran sama atau dua kali ukuran slot (300 x 250, 336 x 280, atau 320 x 100; disarankan 600 x 500, 672 x 560, atau 640 x 200).
+2. Bagian **Banner sponsor**, Tambah Banner: nama, gambar, tautan https, posisi, ukuran, dan tanggal mulai dan selesai. Posisi beranda butuh ID blok Slot iklan di global Beranda.
+3. Banner menggantikan AdSense di posisi itu selama tayang dan tampil walau pembaca belum memilih di banner cookie. Perubahan tampil setelah simpan; banner terjadwal mulai tampil paling lambat satu jam setelah tanggal mulai.
+4. **Laporan** menampilkan tayangan, klik, dan rasio klik per banner untuk dilaporkan ke sponsor.
+
+### P5. Bila ada yang salah
+
+- Matikan saklar **Aktifkan iklan & pelacakan di situs**: semua pixel, Kode khusus, AdSense, banner, dan event konversi berhenti setelah simpan, tanpa deploy dan tanpa menghapus pengaturan.
+- ID ditolak saat simpan: pesan menyebut contoh format yang benar.
+
 ## Verifikasi
 
 - [ ] Deploy Production terakhir **Ready** dan log build memuat `Lingkungan produksi siap: env dan database cocok.`
@@ -671,9 +704,10 @@ Di beranda admin, kartu **Otomasi artikel** menulis "Nyala". Tekan **Minta usula
 | Gejala | Kemungkinan penyebab | Perbaikan |
 |---|---|---|
 | Build: `Env deploy belum benar:` dengan daftar | Env lingkungan itu belum lengkap atau salah | Perbaiki setiap butir sesuai pesannya (D3), lalu Redeploy |
+| Build Preview: `AI_ADAPTER wajib palsu di Preview` (atau `INDEXER_ADAPTER`) | Satu variabel dicentang untuk Production dan Preview sekaligus, jadi Preview ikut memakai nilai `asli` (terjadi pada deploy cabang `rilis/v1.7.0`, 27 Desember 2026) | Di Vercel, Settings, Environment Variables: hapus centang Preview pada variabel itu, lalu buat variabel kedua dengan nama sama, nilai `palsu`, hanya Preview. Lakukan juga untuk `DATABASE_URL` dan `DATABASE_CA` (C6) sebelum memakai deploy Preview. Production tidak terdampak |
 | Build: `Database ini milik Production, tetapi deploy ini Preview` | `DATABASE_URL` Preview menunjuk database produksi | Ganti `DATABASE_URL` dan `DATABASE_CA` Preview ke proyek pratinjau (C6), lalu Redeploy. Database produksi tidak diubah karena penjaga berhenti sebelum migrasi |
 | Build: `Lingkungan lokal siap`, atau `missing secret key` sebelum env diisi | `VERCEL_ENV` tidak terbaca, jadi penjaga lingkungan mati | Centang Automatically expose System Environment Variables (D2), lalu Redeploy |
-| Sudah `git push origin master`, tetapi situs tidak berubah; di Vercel, Deployments, deploy commit itu **Blocked** ("commit author does not have contributing access", "Hobby Plan does not support collaboration") | Paket Hobby hanya menerima deploy dari commit yang penulisnya pemilik akun. Commit di zip ditulis sesi Claude, jadi diblokir | Sebelum push, jadikan commit ujung milikmu: `git commit --amend --reset-author -m "vX.Y.Z: ..."` lalu `git tag -f vX.Y.Z`, kemudian push seperti biasa. `git config user.email` harus email akun GitHub-mu (atau alamat noreply GitHub dari Settings, Emails). Bila commit diblokir sudah ter-push, buat commit kosong milikmu: `git commit --allow-empty -m "deploy"` lalu `git push origin master` |
+| Sudah `git push origin master`, tetapi situs tidak berubah; di Vercel, Deployments, deploy commit itu **Blocked** ("commit author does not have contributing access", "Hobby Plan does not support collaboration") | Paket Hobby bisa menolak deploy dari commit yang penulisnya bukan pemilik akun. Catatan 27 Desember 2026: semua deploy point.lat sampai v1.6.0 Ready, termasuk commit yang ditulis sesi Claude, jadi penyebab lain (build gagal, env) diperiksa dulu | Sebelum push, jadikan commit ujung milikmu: `git commit --amend --reset-author -m "vX.Y.Z: ..."` lalu `git tag -f vX.Y.Z`, kemudian push seperti biasa. `git config user.email` harus email akun GitHub-mu (atau alamat noreply GitHub dari Settings, Emails). Bila commit diblokir sudah ter-push, buat commit kosong milikmu: `git commit --allow-empty -m "deploy"` lalu `git push origin master` |
 | Otomasi artikel: tidak ada usulan atau draf baru | Otomasi mati, kuota draf hari ini habis, belum ada topik disetujui, anggaran Asisten AI habis, atau Claude belum tersambung | Lihat kepala dan catatan kartu Otomasi artikel. Di Vercel, Settings, Cron Jobs, pastikan `/api/usulan-topik/jalan` ada dan menjawab 200 (View Logs) |
 | Draf yang sudah direview tidak masuk antrean | Masih ada [cek angka] (termasuk di tabel dan FAQ), checklist review belum lengkap, belum ada gambar utama, atau slot jadwal belum dipilih | Kartu menulis alasannya di bawah judul draf. Perbaiki, simpan, lalu tekan Antre sekarang |
 | Statistik kunjungan kosong padahal ada pembaca | Peramban yang dipakai sedang masuk admin; peramban dengan Global Privacy Control atau Do Not Track (Brave menyalakan GPC sejak awal); saklar Statistik kunjungan mati; atau halaman masih versi lama dari cache | Cek dari HP atau jendela penyamaran (N1). Pastikan saklar di Pengaturan, Fitur menyala. Di Vercel, Logs, cari `Kunjungan tidak tercatat`: galat database tercatat di sana |
@@ -688,6 +722,8 @@ Di beranda admin, kartu **Otomasi artikel** menulis "Nyala". Tekan **Minta usula
 | Panggilan ke Google, IndexNow, atau Claude gagal dengan galat koneksi atau protokol (misalnya `ERR_HTTP2`, `GOAWAY`, `stream`) padahal kunci benar | `fetch` Node 26 di Vercel memakai HTTP/2 bila server mendukung | Tambahkan env `VERCEL_FETCH_DISABLE_H2` = `1` di Production (dan Preview bila perlu), Redeploy, lalu ulangi uji langsungnya; catat temuannya untuk diperbaiki di kode |
 | Log indexing: Google 403 | Akun layanan belum Owner | G3 |
 | Log indexing: IndexNow 403 | File kunci tidak cocok | Buka `https://point.lat/<kunci>.txt`, cocokkan dengan Pengaturan SEO (G5) |
+| Pixel tidak terdeteksi alat layanan (Tag Assistant, Pixel Helper) | Pembaca belum memilih Izinkan semua, Kebijakan Privasi belum terbit, saklar utama mati, atau ID salah layanan | Pilih Izinkan semua di banner cookie (atau Pengaturan cookie di bawah halaman), lalu muat ulang. Lihat ringkasan di bagian Status panel Iklan & Ads |
+| Banner sponsor tidak tampil | Banner nonaktif, di luar tanggal tayang, gambar atau tautan belum lengkap, posisi beranda tanpa ID blok yang cocok, atau saklar utama mati | Label baris banner dan ringkasan Status menyebut keadaannya; Laporan menulis status tiap banner |
 | AdSense: ads.txt "Not found" atau "Unauthorized" | ID penerbit belum diisi atau salah | Cocokkan isi `https://point.lat/ads.txt` dengan ID penerbit (J1) |
 | `git push` gagal dengan `RPC failed; HTTP 400 curl 22` dan `the remote end hung up unexpectedly`, lalu `Everything up-to-date` | Kiriman lebih dari 1 MiB (batas bawaan git lewat HTTPS); di atas itu git mengirim bertahap dan GitHub menolaknya. Terjadi di v1.3.0 karena gambar sampul paket | Di folder proyek: `git config http.postBuffer 157286400` dan `git config http.version HTTP/1.1`, lalu ulangi push. Zip sejak v1.3.1 sudah membawa pengaturan ini. Tulisan `Everything up-to-date` tidak berarti push berhasil; cek commit terakhir di halaman GitHub |
 
@@ -696,7 +732,7 @@ Di beranda admin, kartu **Otomasi artikel** menulis "Nyala". Tekan **Minta usula
 - **Kode:** Vercel, Deployments, deploy Production sebelumnya, **Instant Rollback**. Migrasi yang sudah berjalan tetap ada; perubahan skema selalu aditif (CLAUDE.md), jadi kode lama tetap berjalan di skema baru.
 - **Env:** kembalikan nilai lama di Settings, Environment Variables, lalu Redeploy.
 - **Data:** runbook `docs/operasional/pemulihan-database.md`, bagian C.
-- **Iklan, Indexing API, atau Asisten AI bermasalah:** matikan saklarnya di admin (global Iklan, Pengaturan SEO, global Asisten AI); berlaku tanpa deploy.
+- **Iklan, pixel, Indexing API, atau Asisten AI bermasalah:** matikan saklarnya di admin (saklar utama Iklan & Ads, Pengaturan SEO, global Asisten AI); berlaku tanpa deploy.
 - **Situs harus turun total:** Settings, Domains, hapus `point.lat` dari proyek (DNS tetap di pengelola domain untuk dipasang lagi).
 
 ## Eskalasi
@@ -724,6 +760,7 @@ Lalu Docker Desktop boleh di-uninstall dari folder Applications. Bila Docker sud
 
 | Tanggal | Oleh | Catatan |
 |---|---|---|
+| 27 Desember 2026 | Sesi Claude (v1.7.0) | Ditambah bagian P: cek setelah deploy, memasang pixel, event konversi, banner sponsor, dan saklar utama. Dua baris pemecahan masalah; baris deploy Blocked diberi catatan bahwa semua deploy sampai v1.6.0 Ready. Rilis didorong sesi Claude atas permintaan pemilik. |
 | 10 November 2026 | Sesi Claude (v1.6.0) | Ditambah bagian O: syarat Claude, menyalakan Otomasi artikel, rutinitas review harian, dan pembatalan. Dua baris pemecahan masalah otomasi. |
 | 10 November 2026 | Sesi Claude (v1.5.0) | Ditambah bagian N: cek pencatatan statistik kunjungan, paragraf Kebijakan Privasi, kuota Vercel Hobby dan saklar Statistik kunjungan, dan Unduh CSV. Dua baris pemecahan masalah statistik. |
 | 10 November 2026 | Sesi Claude (v1.4.0) | Ditambah bagian M: tampilan media, beranda portal, header dan menu, halaman Redaksi, akun sosial, dan artikel THR. |

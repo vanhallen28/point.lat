@@ -47,6 +47,8 @@ export const PengaturanSEO: GlobalConfig = {
     {
       name: 'verifikasi',
       type: 'group',
+      // Sejak v1.7.0 kode verifikasi diatur di panel Iklan & Ads (Verifikasi domain), disalin migrasi `iklan_ads`.
+      admin: { hidden: true },
       fields: [
         { name: 'google', type: 'text', label: 'Kode verifikasi Google' },
         { name: 'bing', type: 'text', label: 'Kode verifikasi Bing' },

@@ -3,7 +3,7 @@ import type { UIFieldServerProps } from 'payload'
 import { urlAdmin } from '@/lib/admin'
 import { adapterDariEnv } from '@/modules/ai/adapter'
 import { ambilIklan } from '@/modules/iklan/data'
-import { iklanSiap } from '@/modules/iklan/aturan'
+import { iklanSiap, kodeIklan } from '@/modules/iklan/aturan'
 
 import './fitur.scss'
 
@@ -20,21 +20,28 @@ function modeIndexer(): 'asli' | 'palsu' | null {
  * supaya halaman ini terasa seperti daftar plugin WordPress. Hanya membaca; saklarnya ada di halaman masing-masing.
  */
 export async function RingkasanFitur({ payload }: UIFieldServerProps) {
-  const [iklan, asisten, sematan, otomasi] = await Promise.all([
+  const [iklan, asisten, otomasi] = await Promise.all([
     ambilIklan(payload),
     payload.findGlobal({ slug: 'asisten-ai', depth: 0, overrideAccess: true }),
-    payload.findGlobal({ slug: 'kode-sematan', depth: 0, overrideAccess: true }),
     payload.findGlobal({ slug: 'otomasi-artikel', depth: 0, overrideAccess: true }),
   ])
   const ai = adapterDariEnv()
   const indexer = modeIndexer()
-  const kodeAktif = (sematan.kode ?? []).filter((k) => k.aktif !== false).length
+  const kode = kodeIklan(iklan)
+  const kodeAktif = (iklan.kodeKhusus ?? []).length
   const daftar: Ringkas[] = [
     {
-      nama: 'Iklan',
-      keterangan: 'Google AdSense dan banner persetujuan cookie',
-      status: iklanSiap(iklan) ? 'nyala' : iklan.aktif ? 'perlu' : 'mati',
-      label: iklanSiap(iklan) ? 'Tampil' : iklan.aktif ? 'Belum siap' : 'Mati',
+      nama: 'Iklan & Ads',
+      keterangan: 'Pixel dan tag, Google AdSense, banner sponsor, event konversi, dan banner persetujuan cookie',
+      status: iklan.utama === false ? 'mati' : iklanSiap(iklan) || kode.length ? 'nyala' : iklan.aktif ? 'perlu' : 'mati',
+      label:
+        iklan.utama === false
+          ? 'Saklar utama mati'
+          : iklanSiap(iklan) || kode.length
+            ? [iklanSiap(iklan) ? 'AdSense tampil' : null, kode.length ? `${kode.length} kode dan tag` : null].filter(Boolean).join(', ')
+            : iklan.aktif
+              ? 'Belum siap'
+              : 'Mati',
       href: urlAdmin.global('iklan'),
     },
     {
@@ -59,11 +66,11 @@ export async function RingkasanFitur({ payload }: UIFieldServerProps) {
       href: urlAdmin.global('pengaturan-seo'),
     },
     {
-      nama: 'Kode sematan',
-      keterangan: 'Analytics, Pixel, dan kode layanan lain',
-      status: kodeAktif ? 'nyala' : 'mati',
+      nama: 'Kode khusus',
+      keterangan: 'Kode layanan lain di panel Iklan & Ads (pengganti Kode sematan)',
+      status: kodeAktif && iklan.utama !== false ? 'nyala' : 'mati',
       label: kodeAktif ? `${kodeAktif} kode aktif` : 'Tidak ada',
-      href: urlAdmin.global('kode-sematan'),
+      href: urlAdmin.global('iklan'),
     },
   ]
   return (

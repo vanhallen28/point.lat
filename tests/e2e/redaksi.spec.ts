@@ -74,6 +74,9 @@ test('menu admin: setiap grup berikon, dan grup Pembaca yang dilipat tetap memba
   expect(await pembaca.locator('> .nav-group__toggle').evaluate((el) => getComputedStyle(el, '::before').maskImage)).toMatch(/^url\(/)
   const lencana = await pembaca.locator('.nav-group__label').evaluate((el) => getComputedStyle(el, '::after').content)
   expect(lencana).toMatch(/^"\d+\+?"/)
+  // Tunggu animasi lipat selesai: selama beranimasi, isi grup sudah aria-hidden tetapi tautannya masih bisa difokus
+  // (axe aria-hidden-focus, sekali di E2E penuh v1.7.0).
+  await expect(editor.page.locator('.nav [class*="rah-animating"]')).toHaveCount(0)
   await periksaAxe(editor.page, '.nav')
   await editor.tutup()
 })
@@ -124,7 +127,7 @@ test('halaman Fitur: ringkasan fitur lain dan saklar fitur situs; Pelanggan news
   const { page, tutup } = await bukaAdmin(browser, ADMIN_E2E)
   await page.goto('/admin/globals/fitur')
   const ringkas = page.getByRole('region', { name: 'Diatur di halaman lain' })
-  for (const nama of ['Iklan', 'Asisten AI', 'Mesin Indexing', 'Kode sematan']) await expect(ringkas.getByRole('link', { name: new RegExp(`^${nama}`) })).toBeVisible()
+  for (const nama of ['Iklan & Ads', 'Asisten AI', 'Mesin Indexing', 'Kode khusus']) await expect(ringkas.getByRole('link', { name: new RegExp(`^${nama}`) })).toBeVisible()
   for (const label of ['Form kontak', 'Newsletter', 'Tombol bagikan', 'Daftar isi artikel', 'Waktu baca', 'Statistik kunjungan'])
     await expect(page.getByLabel(label, { exact: true })).toBeVisible()
   await periksaAxe(page, '.fitur-ringkas')

@@ -67,9 +67,16 @@ export const KLIK_CONTOH: [path: string, klik7: number][] = [
 ]
 export const POPULER = [SLUG.danaDarurat, SLUG.explainer, SLUG.tekno, SLUG.panduan] as const
 
-/** Total harian properti 28 hari sampai 2 November 2026 (data final terakhir) untuk dashboard SEO. */
+/**
+ * Hari terakhir data contoh Search Console: tiga hari sebelum hari ini (data Google terlambat 2 sampai 3 hari). Dulu
+ * tanggal tetap 2 November 2026, tetapi dashboard membaca total harian sejak `2 x periode + 17` hari sebelum hari ini,
+ * jadi sejak akhir Desember 2026 hari-hari awal contoh tidak terbaca lagi dan tes dashboard gagal.
+ */
+export const AKHIR_CONTOH = new Date(Date.now() - 3 * 86_400_000).toISOString().slice(0, 10)
+
+/** Total harian properti 28 hari sampai `AKHIR_CONTOH` (data final terakhir) untuk dashboard SEO. */
 export const HARI_CONTOH = Array.from({ length: 28 }, (_, i) => {
-  const tanggal = new Date(Date.UTC(2026, 9, 6 + i)).toISOString().slice(0, 10)
+  const tanggal = new Date(Date.parse(`${AKHIR_CONTOH}T00:00:00.000Z`) - (27 - i) * 86_400_000).toISOString().slice(0, 10)
   const klik = 40 + ((i * 37) % 60)
   return { tanggal, klik, impresi: klik * 150, ctr: 1 / 150, posisi: 8 - i / 10 }
 })

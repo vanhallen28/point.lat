@@ -25,7 +25,7 @@ export function FormKontak({ id, judul, pengantar, asal }: { id: string; judul: 
       <p id={FRAGMEN.pesanGagal} className={`${gaya.hasil} ${gaya.gagal}`} tabIndex={-1}>
         Pesan belum terkirim. Periksa lagi isianmu lalu kirim ulang. Bila masih gagal, coba lagi satu jam lagi.
       </p>
-      <FormPembaca action="/api/pesan-masuk/kirim" label={judul} tombol="Kirim pesan">
+      <FormPembaca action="/api/pesan-masuk/kirim" label={judul} tombol="Kirim pesan" konversi="kirim-kontak">
         <input type="hidden" name="asal" value={asal} />
         <Jebakan />
         <div className={gaya.dua}>

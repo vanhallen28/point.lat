@@ -49,9 +49,11 @@ function openGraph(masukan: MasukanSeo, situs: PengaturanSitus, dasar: NonNullab
 
 /**
  * `Metadata` Next.js untuk satu halaman. Dipanggil `generateMetadata` halaman publik (Rencana 4)
- * dengan dokumen yang sudah di-populate (depth 1) dan pengaturan situs dari `ambilSitus()`.
+ * dengan dokumen yang sudah di-populate (depth 1) dan pengaturan situs dari `ambilSitus()`. Beranda menerima tag
+ * verifikasi domain dari panel Iklan & Ads (`opsi.verifikasi`, spesifikasi §28); tanpa itu dipakai kode lama di
+ * Pengaturan SEO.
  */
-export function metadata(masukan: MasukanSeo, situs: Situs): Metadata {
+export function metadata(masukan: MasukanSeo, situs: Situs, opsi: { verifikasi?: Metadata['verification'] | null } = {}): Metadata {
   const judul = judulSeo(masukan, situs)
   const deskripsi = deskripsiDokumen(masukan, situs)
   const canonical = canonicalDokumen(masukan, situs)
@@ -81,7 +83,8 @@ export function metadata(masukan: MasukanSeo, situs: Situs): Metadata {
     hasil.alternates = { canonical, types: { 'application/rss+xml': urlAbsolut(situs, PATH_FEED) } }
     const google = situs.verifikasi?.google?.trim()
     const bing = situs.verifikasi?.bing?.trim()
-    if (google || bing) {
+    if (opsi.verifikasi) hasil.verification = opsi.verifikasi
+    else if (opsi.verifikasi === undefined && (google || bing)) {
       hasil.verification = { ...(google ? { google } : {}), ...(bing ? { other: { 'msvalidate.01': bing } } : {}) }
     }
   }

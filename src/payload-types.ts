@@ -94,6 +94,7 @@ export interface Config {
     'pemakaian-ai': PemakaianAi;
     kunjungan: Kunjungan;
     'kunjungan-harian': KunjunganHarian;
+    'iklan-harian': IklanHarian;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
@@ -129,6 +130,7 @@ export interface Config {
     'pemakaian-ai': PemakaianAiSelect<false> | PemakaianAiSelect<true>;
     kunjungan: KunjunganSelect<false> | KunjunganSelect<true>;
     'kunjungan-harian': KunjunganHarianSelect<false> | KunjunganHarianSelect<true>;
+    'iklan-harian': IklanHarianSelect<false> | IklanHarianSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -1208,6 +1210,26 @@ export interface KunjunganHarian {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "iklan-harian".
+ */
+export interface IklanHarian {
+  id: number;
+  /**
+   * YYYY-MM-DD, WIB.
+   */
+  tanggal: string;
+  jenis: 'tayang' | 'klik' | 'konversi';
+  /**
+   * Id banner sponsor atau kunci peristiwa konversi.
+   */
+  kunci: string;
+  nama?: string | null;
+  jumlah: number;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -1429,6 +1451,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'kunjungan-harian';
         value: number | KunjunganHarian;
+      } | null)
+    | ({
+        relationTo: 'iklan-harian';
+        value: number | IklanHarian;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -2171,6 +2197,19 @@ export interface KunjunganHarianSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "iklan-harian_select".
+ */
+export interface IklanHarianSelect<T extends boolean = true> {
+  tanggal?: T;
+  jenis?: T;
+  kunci?: T;
+  nama?: T;
+  jumlah?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv_select".
  */
 export interface PayloadKvSelect<T extends boolean = true> {
@@ -2442,6 +2481,89 @@ export interface Newsletter {
  */
 export interface Iklan {
   id: number;
+  /**
+   * Matikan untuk menghentikan sementara semuanya tanpa menghapus pengaturan.
+   */
+  utama?: boolean | null;
+  google?: {
+    ga4?: string | null;
+    gtm?: string | null;
+    ads?: string | null;
+  };
+  meta?: {
+    pixel?: string | null;
+  };
+  tiktok?: {
+    pixel?: string | null;
+  };
+  lain?: {
+    pinterest?: string | null;
+    linkedin?: string | null;
+    x?: string | null;
+    snapchat?: string | null;
+    clarity?: string | null;
+    uet?: string | null;
+  };
+  kodeKhusus?:
+    | {
+        nama: string;
+        aktif?: boolean | null;
+        posisi: 'head' | 'bodyAwal' | 'bodyAkhir';
+        jenis: 'persetujuan' | 'wajib';
+        kuki?: string | null;
+        kode: string;
+        id?: string | null;
+      }[]
+    | null;
+  konversi?: {
+    daftarNewsletter?: {
+      aktif?: boolean | null;
+      ga4?: string | null;
+      meta?: string | null;
+      tiktok?: string | null;
+      labelAds?: string | null;
+      linkedin?: string | null;
+      x?: string | null;
+    };
+    kirimKontak?: {
+      aktif?: boolean | null;
+      ga4?: string | null;
+      meta?: string | null;
+      tiktok?: string | null;
+      labelAds?: string | null;
+      linkedin?: string | null;
+      x?: string | null;
+    };
+    pakaiKalkulator?: {
+      aktif?: boolean | null;
+      ga4?: string | null;
+      meta?: string | null;
+      tiktok?: string | null;
+      labelAds?: string | null;
+      linkedin?: string | null;
+      x?: string | null;
+    };
+    klikSponsor?: {
+      aktif?: boolean | null;
+      ga4?: string | null;
+      meta?: string | null;
+      tiktok?: string | null;
+      labelAds?: string | null;
+      linkedin?: string | null;
+      x?: string | null;
+    };
+  };
+  verifikasi?: {
+    google?: string | null;
+    bing?: string | null;
+    meta?: string | null;
+    pinterest?: string | null;
+    yandex?: string | null;
+  };
+  persetujuan?: {
+    judul?: string | null;
+    isi?: string | null;
+  };
   aktif?: boolean | null;
   penyedia: 'adsense';
   idPenerbit?: string | null;
@@ -2458,6 +2580,21 @@ export interface Iklan {
       }[]
     | null;
   adsTxtTambahan?: string | null;
+  bannerSponsor?:
+    | {
+        nama: string;
+        aktif?: boolean | null;
+        gambar: number | Media;
+        tautan: string;
+        posisi: 'artikel-tengah' | 'artikel-akhir' | 'rubrik' | 'tools' | 'beranda';
+        ukuran: 'persegi' | 'persegi-besar' | 'banner';
+        idSlot?: string | null;
+        setelahParagraf?: number | null;
+        mulai?: string | null;
+        selesai?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -2857,6 +2994,108 @@ export interface NewsletterSelect<T extends boolean = true> {
  * via the `definition` "iklan_select".
  */
 export interface IklanSelect<T extends boolean = true> {
+  utama?: T;
+  google?:
+    | T
+    | {
+        ga4?: T;
+        gtm?: T;
+        ads?: T;
+      };
+  meta?:
+    | T
+    | {
+        pixel?: T;
+      };
+  tiktok?:
+    | T
+    | {
+        pixel?: T;
+      };
+  lain?:
+    | T
+    | {
+        pinterest?: T;
+        linkedin?: T;
+        x?: T;
+        snapchat?: T;
+        clarity?: T;
+        uet?: T;
+      };
+  kodeKhusus?:
+    | T
+    | {
+        nama?: T;
+        aktif?: T;
+        posisi?: T;
+        jenis?: T;
+        kuki?: T;
+        kode?: T;
+        id?: T;
+      };
+  konversi?:
+    | T
+    | {
+        daftarNewsletter?:
+          | T
+          | {
+              aktif?: T;
+              ga4?: T;
+              meta?: T;
+              tiktok?: T;
+              labelAds?: T;
+              linkedin?: T;
+              x?: T;
+            };
+        kirimKontak?:
+          | T
+          | {
+              aktif?: T;
+              ga4?: T;
+              meta?: T;
+              tiktok?: T;
+              labelAds?: T;
+              linkedin?: T;
+              x?: T;
+            };
+        pakaiKalkulator?:
+          | T
+          | {
+              aktif?: T;
+              ga4?: T;
+              meta?: T;
+              tiktok?: T;
+              labelAds?: T;
+              linkedin?: T;
+              x?: T;
+            };
+        klikSponsor?:
+          | T
+          | {
+              aktif?: T;
+              ga4?: T;
+              meta?: T;
+              tiktok?: T;
+              labelAds?: T;
+              linkedin?: T;
+              x?: T;
+            };
+      };
+  verifikasi?:
+    | T
+    | {
+        google?: T;
+        bing?: T;
+        meta?: T;
+        pinterest?: T;
+        yandex?: T;
+      };
+  persetujuan?:
+    | T
+    | {
+        judul?: T;
+        isi?: T;
+      };
   aktif?: T;
   penyedia?: T;
   idPenerbit?: T;
@@ -2873,6 +3112,21 @@ export interface IklanSelect<T extends boolean = true> {
         id?: T;
       };
   adsTxtTambahan?: T;
+  bannerSponsor?:
+    | T
+    | {
+        nama?: T;
+        aktif?: T;
+        gambar?: T;
+        tautan?: T;
+        posisi?: T;
+        ukuran?: T;
+        idSlot?: T;
+        setelahParagraf?: T;
+        mulai?: T;
+        selesai?: T;
+        id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

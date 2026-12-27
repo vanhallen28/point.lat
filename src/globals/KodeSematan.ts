@@ -6,7 +6,7 @@ import { JENIS_SEMATAN, LABEL_JENIS_SEMATAN, LABEL_POSISI_SEMATAN, MAKS_KODE, PO
 import { validasiKuki } from '@/modules/sematan/aturan'
 
 /**
- * Kode sematan (spesifikasi §23): tempat menempel kode pihak ketiga (Google Analytics, Meta Pixel, chat)
+ * Kode sematan (spesifikasi §23, digantikan Kode khusus di panel Iklan & Ads sejak v1.7.0): tempat menempel kode pihak ketiga (Google Analytics, Meta Pixel, chat)
  * seperti plugin "header dan footer" WordPress. Hanya admin, karena kode di sini berjalan di browser setiap
  * pembaca. Dirender layout publik sebagai data dan dipasang pemuat kecil di browser; kode jenis "Butuh
  * persetujuan" baru dipasang setelah pembaca memilih "Izinkan semua".
@@ -16,6 +16,9 @@ export const KodeSematan: GlobalConfig = {
   label: 'Kode sematan',
   admin: {
     group: 'Pengaturan',
+    // Sejak v1.7.0 kode pindah ke panel Iklan & Ads (Kode khusus), disalin migrasi `iklan_ads`. Global ini tidak lagi
+    // dibaca situs; disembunyikan dari menu dan dihapus di rilis berikutnya (perubahan skema lewat dua deploy).
+    hidden: true,
     description:
       'Kode dari layanan lain (Google Analytics, Meta Pixel, widget chat). Setiap kode memperlambat situs dan bisa membaca isi halaman: tempel hanya kode dari layanan yang kamu percaya.',
   },

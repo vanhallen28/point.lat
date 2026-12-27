@@ -2,6 +2,9 @@
 
 import { useState, type FormEvent, type ReactNode } from 'react'
 
+import { kirimKonversi } from '@/lib/konversi'
+import type { PeristiwaKonversi } from '@/modules/iklan/tipe'
+
 import gaya from './Pembaca.module.css'
 
 type Keadaan = { jenis: 'diam' | 'kirim' | 'berhasil' | 'gagal'; pesan: string; galat: string[] }
@@ -13,7 +16,20 @@ type Jawaban = { status?: 'berhasil' | 'gagal'; pesan?: string; galat?: Record<s
  * sebagai JSON, hasilnya diumumkan di `role="status"`, dan kolom yang salah ditandai `aria-invalid` lalu difokus.
  * Tombol memakai `aria-disabled` saat mengirim supaya fokus keyboard tidak hilang.
  */
-export function FormPembaca({ action, label, tombol, children }: { action: string; label: string; tombol: string; children: ReactNode }) {
+export function FormPembaca({
+  action,
+  label,
+  tombol,
+  konversi,
+  children,
+}: {
+  action: string
+  label: string
+  tombol: string
+  /** Peristiwa konversi yang dikirim setelah berhasil (spesifikasi §28), misalnya `daftar-newsletter`. */
+  konversi?: PeristiwaKonversi
+  children: ReactNode
+}) {
   const [keadaan, setKeadaan] = useState<Keadaan>({ jenis: 'diam', pesan: '', galat: [] })
 
   async function kirim(e: FormEvent<HTMLFormElement>) {
@@ -36,6 +52,7 @@ export function FormPembaca({ action, label, tombol, children }: { action: strin
       if (r.ok && j.status === 'berhasil') {
         form.reset()
         setKeadaan({ jenis: 'berhasil', pesan: j.pesan ?? 'Terkirim.', galat: [] })
+        if (konversi) kirimKonversi(konversi)
         return
       }
       const galat = j.galat ?? {}

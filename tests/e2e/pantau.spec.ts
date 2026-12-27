@@ -1,7 +1,9 @@
 import { expect, test } from '@playwright/test'
 
+import { teksTanggal } from '@/modules/pantau/format'
+
 import { periksaAxe, periksaTanpaGeserHorizontal } from './bantu'
-import { ADMIN_E2E, HARI_CONTOH, KLIK_CONTOH, UKURAN_LAYAR } from './data'
+import { ADMIN_E2E, AKHIR_CONTOH, HARI_CONTOH, KLIK_CONTOH, UKURAN_LAYAR } from './data'
 
 test('log 404: "Buat redirect" membuka form redirect dengan path terisi; setelah disimpan menjadi "Lihat redirect" dan path itu dialihkan', async ({ page }) => {
   const path = `/jalan-lama-${Date.now()}`
@@ -48,10 +50,10 @@ test('dashboard SEO dari menu admin: performa Google, halaman teratas, status in
 
   const google = page.getByRole('region', { name: 'Performa di Google' })
   await expect(google).toContainText('Sinkron Search Console: berhasil')
-  await expect(google).toContainText('28 hari sampai 2 Nov 2026, dibanding 28 hari sebelumnya.')
+  await expect(google).toContainText(`28 hari sampai ${teksTanggal(AKHIR_CONTOH)}, dibanding 28 hari sebelumnya.`)
   const klik = HARI_CONTOH.reduce((n, h) => n + h.klik, 0)
   await expect(google.getByRole('definition').first()).toHaveText(klik.toLocaleString('id-ID'))
-  await expect(google.getByRole('img', { name: /^Klik per hari, 6 Okt 2026 sampai 2 Nov 2026: total / })).toBeVisible()
+  await expect(google.getByRole('img', { name: new RegExp(`^Klik per hari, ${teksTanggal(HARI_CONTOH[0].tanggal)} sampai ${teksTanggal(AKHIR_CONTOH)}: total `) })).toBeVisible()
   const teratas = google.getByRole('region', { name: 'Halaman teratas di Google, 28 hari' })
   await expect(teratas.getByRole('row')).toHaveCount(KLIK_CONTOH.length + 1)
   await expect(teratas.getByRole('rowheader').first()).toHaveText('/')

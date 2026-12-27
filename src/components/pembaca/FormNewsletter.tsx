@@ -19,7 +19,7 @@ export function FormNewsletter({ id, asal }: { id: string; asal: string }) {
       <p id={FRAGMEN.daftarGagal} className={`${gaya.hasil} ${gaya.gagal}`} tabIndex={-1}>
         Pendaftaran belum berhasil. Periksa alamat email dan centang persetujuan, lalu coba lagi.
       </p>
-      <FormPembaca action="/api/pelanggan-newsletter/daftar" label="Daftar newsletter" tombol="Langganan gratis">
+      <FormPembaca action="/api/pelanggan-newsletter/daftar" label="Daftar newsletter" tombol="Langganan gratis" konversi="daftar-newsletter">
         <input type="hidden" name="asal" value={asal} />
         <Jebakan />
         <p className={gaya.kolom}>

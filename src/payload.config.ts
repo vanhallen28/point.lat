@@ -10,6 +10,7 @@ import { AnalitikSitus } from './collections/AnalitikSitus'
 import { AntreanIndexing } from './collections/AntreanIndexing'
 import { Artikel } from './collections/Artikel'
 import { Halaman } from './collections/Halaman'
+import { IklanHarian } from './collections/IklanHarian'
 import { Kunjungan } from './collections/Kunjungan'
 import { KunjunganHarian } from './collections/KunjunganHarian'
 import { UsulanTopik } from './collections/UsulanTopik'
@@ -82,6 +83,14 @@ export default buildConfig({
           exact: true,
           meta: { title: 'Dashboard SEO' },
         },
+        // Panel Iklan & Ads (spesifikasi §28): alamat pendek /admin/iklan ke global, dan Laporan di /admin/iklan/laporan.
+        iklan: { Component: '@/modules/iklan/admin/KeIklan#KeIklan', path: '/iklan', exact: true, meta: { title: 'Iklan & Ads' } },
+        laporanIklan: {
+          Component: '@/modules/iklan/admin/LaporanIklan#LaporanIklan',
+          path: '/iklan/laporan',
+          exact: true,
+          meta: { title: 'Laporan iklan' },
+        },
       },
     },
   },
@@ -115,6 +124,7 @@ export default buildConfig({
     PemakaianAi,
     Kunjungan,
     KunjunganHarian,
+    IklanHarian,
   ],
   globals: [Beranda, Header, Footer, Newsletter, Iklan, PengaturanSEO, Fitur, KodeSematan, AsistenAi, OtomasiArtikel],
   // `GET /api/jobs/run`: cron Vercel (jadwal di vercel.json), jadwal terbit, Mesin Indexing, dan Pantau SEO.

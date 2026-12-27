@@ -43,3 +43,32 @@
 .kotak {
   background: var(--permukaan);
 }
+
+/*
+ * Banner sponsor (spesifikasi §28): selalu tampil (tanpa skrip pihak ketiga), kotak berukuran tetap. Di layar yang lebih
+ * sempit dari banner, kotak mengecil mengikuti lebar dengan rasio yang sama, jadi banner tidak terpotong.
+ */
+.sponsor {
+  display: grid;
+  justify-items: center;
+  gap: var(--ruang-2);
+}
+
+.kotakSponsor {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  background: var(--permukaan);
+}
+
+.kotakSponsor img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.kotakSponsor:focus-visible {
+  outline: 2px solid var(--teks);
+  outline-offset: 2px;
+}

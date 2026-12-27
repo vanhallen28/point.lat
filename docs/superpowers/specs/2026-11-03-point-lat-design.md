@@ -20,6 +20,7 @@
 | 2026-11-10 | v1.4.0 | Tampilan media: kartu artikel bergambar bertanggal dan berpenulis, beranda bergaya portal (blok Strip kalkulator dan Baris rubrik), header dengan tanggal dan Topik hangat, pilar kosong disembunyikan, footer berkolom, tanggal terbit di artikel, dan draf halaman Redaksi (§25, permintaan pemilik) |
 | 2026-11-10 | v1.5.0 | Statistik kunjungan di beranda admin: Hari ini, 7 hari, 30 hari, Total, kalender rentang dan Unduh CSV, grafik, sedang online, negara, kota, sumber (mesin pencari, media sosial, asisten AI, situs lain), halaman dan halaman masuk, perangkat, dan peramban. Dicatat point. sendiri tanpa cookie dan tanpa menyimpan IP, dengan saklar di Fitur (§26, permintaan pemilik) |
 | 2026-11-10 | v1.6.0 | Otomasi artikel: AI mengusulkan topik, pemilik menyetujui, AI menulis draf lengkap dengan kartu sampul, pemilik mereview, lalu draf terbit sendiri di slot jadwal pilihan pemilik dan dikabarkan ke mesin pencari. Cron Vercel menjadi enam jadwal terbit dan lima jadwal otomasi sehari (§27, permintaan pemilik) |
+| 2026-12-27 | v1.7.0 | Panel Iklan & Ads seperti contoh pemilik: saklar utama, pixel dan tag Google (Analytics, Tag Manager, Ads), Meta, TikTok, dan platform lain cukup dengan ID, Kode khusus (pengganti Kode sematan), event konversi, verifikasi domain, teks banner persetujuan, Google AdSense, banner sponsor, dan halaman Laporan tayangan, klik, dan konversi yang dihitung situs sendiri (§28, permintaan pemilik) |
 
 ---
 
@@ -1004,6 +1005,47 @@ Tombol berjalan di server setelah respons (pola aksi admin §23) dan menanyakan 
 - Migrasi `otomasi_artikel` hanya menambah koleksi, global, dan nilai enum tugas log AI; hak Data API Supabase dicabut dari tabel dan sequence baru.
 - Claude tidak membuka web saat menulis, jadi angka aturan bisa usang atau keliru. Karena itu penanda `[cek angka]`, daftar yang perlu dicek, dan checklist review wajib sebelum antrean.
 
+## 28. Panel Iklan & Ads (v1.7.0)
+
+Permintaan pemilik 27 Desember 2026 (dengan tangkapan layar panel "Iklan & Ads" titikkembali.id): "buatkan di dashboard admin panel iklan dan ads, seperti gambar yang saya kirimkan", lalu pratinjau langsung yang bisa disunting di menu Tampilan. Pemilik memilih dikirim bertahap (v1.7.0 panel ini, v1.8.0 pratinjau langsung), Laporan dari data situs sendiri, dan pembaruan langsung di repo GitHub dan Vercel oleh sesi Claude.
+
+Rencana implementasi: `docs/superpowers/plans/2026-12-27-rencana-14-iklan-ads.md`.
+
+### Tata letak (admin, global `iklan` di menu Tampilan)
+
+- Judul **Iklan & Ads**, penjelasan, tombol **Laporan** (kanan atas, sebelum Simpan), dan alamat pendek `/admin/iklan`.
+- Tab Payload digambar sebagai **menu kiri berikon** (kartu putih, kotak ikon, tab aktif gelap) di area isi selebar 900 px ke atas (container query), dan strip bergulir di layar sempit. Ikon lewat CSS mask (`_ikon-iklan.scss`, urutan `URUTAN_BAGIAN`).
+- Setiap bagian diawali **kartu kepala** (ikon, judul, penjelasan), lalu field sebagai kartu putih.
+- **Bar simpan** di bawah: "Tersimpan HH.MM · sudah tampil di situs" (global tanpa draf, revalidasi situs berjalan setelah simpan) atau "Ada perubahan yang belum disimpan", dengan tombol Simpan bawaan Payload.
+
+### Bagian
+
+1. **Status.** Saklar utama **Aktifkan iklan & pelacakan di situs** (bawaan menyala, juga untuk baris lama). Mati berarti tidak ada pixel, Kode khusus, AdSense, banner sponsor, atau event konversi yang dimuat; verifikasi domain tetap. Ringkasan dari isian form (sebelum disimpan): layanan yang terpasang, Kode khusus aktif, peristiwa aktif, AdSense, banner, verifikasi, dan peringatan bila Kebijakan Privasi belum terbit.
+2. **Google: Analytics, Tag Manager & Ads.** ID GA4 (`G-`), kontainer GTM (`GTM-`), dan tag Google Ads (`AW-`).
+3. **Meta: Facebook & Instagram.** ID Meta Pixel.
+4. **TikTok.** ID TikTok Pixel.
+5. **Platform lain.** Pinterest Tag, LinkedIn Insight Tag (Partner ID), X Pixel, Snap Pixel, Microsoft Clarity, dan Microsoft Advertising (UET).
+6. **Kode khusus.** Daftar kode HTML (nama, aktif, posisi, jenis Butuh persetujuan atau Wajib, cookie) seperti Kode sematan §23, disalin migrasi; global Kode sematan disembunyikan dan tidak dibaca lagi. Field ini tertutup untuk API publik.
+7. **Event konversi.** Empat peristiwa situs: daftar newsletter, kirim form kontak, pakai kalkulator (sekali per kunjungan halaman), dan klik banner sponsor. Per peristiwa: saklar, nama event Google, Meta, dan TikTok (kosong memakai nama bawaan: `sign_up`/`Lead`/`SubmitForm`, `generate_lead`/`Contact`/`Contact`, `pakai_kalkulator`/`PakaiKalkulator`/`ClickButton`, `select_promotion`/`KlikSponsor`/`ClickButton`), label konversi Google Ads, ID konversi LinkedIn, dan ID event X.
+8. **Verifikasi domain.** Google Search Console, Bing, Meta (`facebook-domain-verification`), Pinterest (`p:domain_verify`), dan Yandex; kode atau seluruh tag `<meta>` (isi `content` diambil). `google-adsense-account` otomatis dari ID penerbit AdSense. Hanya di beranda, tetap terpasang walau saklar utama mati. Kode Google dan Bing lama disalin dari Pengaturan SEO, yang field-nya disembunyikan.
+9. **Persetujuan cookie.** Judul dan isi banner pengganti teks otomatis, dengan pratinjau banner dari isian sekarang.
+10. **Google AdSense.** Pengaturan §11 (Tampilkan iklan AdSense, ID penerbit, mode uji, slot, ads.txt).
+11. **Banner sponsor.** Nama, aktif, gambar (Media), tautan https, posisi slot (beranda lewat ID blok Slot iklan, artikel tengah setelah paragraf ke-N), ukuran tetap slot, tanggal mulai dan selesai.
+
+### Di situs
+
+- **Pixel dan tag dari ID.** `susunPelacak` (`src/modules/iklan/pelacak.ts`) menulis kode dasar resmi tiap layanan dengan ID yang lolos pola, sebagai Kode terpasang jenis Butuh persetujuan di `<head>`. Jadi semuanya lewat pemuat Kode sematan yang sama: baru dipasang setelah Izinkan semua, hanya bila Kebijakan Privasi terbit, ikut disebut di banner persetujuan (versi pilihan 2), membuka `analytics_storage` Consent Mode, dan cookie-nya (`KUKI_PLATFORM`) dihapus saat persetujuan ditarik. GA4 dan Google Ads berbagi satu pemuat gtag.js.
+- **Event konversi.** Skrip sebaris `skripKonversi` (tanpa berkas JS) memasang `window.pointKonversi(kunci)`: peristiwa aktif dihitung lewat beacon tanpa cookie, lalu hanya bila Izinkan semua diteruskan ke layanan yang sudah dimuat (gtag event dan konversi Ads, `dataLayer` untuk Tag Manager, `fbq` track atau trackCustom, `ttq.track`, `lintrk`, `twq`, `pintrk`, `snaptr`, `uetq`, `clarity`). Pindah halaman di dalam situs memanggil `ttq.page()`, `pintrk('page')`, `snaptr PAGE_VIEW`, dan `twq PageView` (GA4, Meta, dan UET `enableAutoSpaTracking` mencatatnya sendiri). Form pembaca memanggil `kirimKonversi` (`src/lib/konversi.ts`); pemakaian kalkulator dikenali skrip dari kiriman form `#kalkulator` tanpa isian salah, jadi JavaScript halaman tools tidak bertambah.
+- **Banner sponsor** didahulukan dari unit AdSense di posisinya (`pilihSlot`), tanpa menunggu persetujuan dan tanpa butuh Kebijakan Privasi (gambar Cloudinary milik situs, tanpa skrip pihak ketiga). Kotak berukuran tetap lewat `aspect-ratio` (CLS 0), label "Sponsor", tautan `rel="sponsored noopener"` di tab baru, alt menyebut sponsor. Tayangan dihitung sekali per kunjungan halaman saat setengah banner terlihat, klik dihitung dan dikirim sebagai peristiwa `klik-sponsor`.
+- **Laporan** (`/admin/iklan/laporan`, hanya admin): koleksi tersembunyi `iklan-harian` (tanggal WIB, jenis tayang/klik/konversi, kunci, nama, jumlah; unik per tanggal, jenis, dan kunci; `INSERT ... ON CONFLICT DO UPDATE`, paling banyak 200.000 per baris per hari). Beacon `POST /api/iklan-harian/catat` selalu 204, mengabaikan situs lain, isian di atas 256 byte, bot, admin yang masuk, dan kunci yang bukan peristiwa aktif atau banner aktif; tanpa IP. Halaman: kartu tayangan, klik, rasio klik, dan konversi dengan perbandingan periode sebelumnya (7, 30, 90 hari), grafik konversi per hari (satu seri, tabel tersembunyi), tabel banner (status, termasuk banner yang sudah dihapus) dan peristiwa, serta tautan dasbor layanan yang terpasang.
+
+### Batasan teknis
+
+- Tanpa dependensi baru. Kode dasar layanan disalin dari dokumentasi resmi masing-masing (lihat Sumber riset) dan diuji bisa diurai.
+- Migrasi `iklan_ads` hanya menambah kolom dan tabel, menyalin Kode sematan dan kode verifikasi lama, dan mencabut hak Data API dari tabel dan sequence baru. Tabel dan kolom lama dihapus di rilis berikutnya.
+- Cache `muatIklan` berkunci versi baru (`v1.7`), karena bentuk datanya berubah dan cache data Vercel bertahan antardeploy.
+- Tim Vercel pemilik terbaca berpaket Pro (27 Desember 2026), jadi iklan komersial tidak lagi terhalang Fair Use Hobby; jadwal cron tidak diubah.
+
 ## Sumber riset
 
 - Google Indexing API: https://developers.google.com/search/apis/indexing-api
@@ -1021,3 +1063,6 @@ Tombol berjalan di server setelah respons (pola aksi admin §23) dan menanyakan 
 - Supabase pg_net: https://supabase.com/docs/guides/database/extensions/pg_net
 - Supabase menjadwalkan panggilan HTTP dengan pg_cron dan Vault: https://supabase.com/docs/guides/functions/schedule-functions
 - Header pg_net bisa dibaca role database: https://supabase.com/docs/guides/troubleshooting/database-roles-can-read-request-headers-queued-by-pg_net-ad6357
+- Meta Pixel: kode dasar dan daftar 17 event standar (`Lead`, `Contact`, dan lainnya): https://developers.facebook.com/documentation/meta-pixel/get-started dan https://developers.facebook.com/documentation/meta-pixel/reference
+- TikTok: event standar (`SubmitForm`, `Contact`, `ClickButton`): https://ads.tiktok.com/help/article/standard-events-parameters
+- Microsoft Advertising UET untuk aplikasi satu halaman (`enableAutoSpaTracking`): https://learn.microsoft.com/en-us/advertising/msa-help/hlp_ba_proc_uetv2addtag
