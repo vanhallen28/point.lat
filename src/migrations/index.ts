@@ -5,6 +5,8 @@ import * as migration_20261109_202605_beranda_portal from './20261109_202605_ber
 import * as migration_20261110_142927_kunjungan from './20261110_142927_kunjungan';
 import * as migration_20261110_153140_otomasi_artikel from './20261110_153140_otomasi_artikel';
 import * as migration_20261227_083824_iklan_ads from './20261227_083824_iklan_ads';
+import * as migration_20261227_093925_gaji_pns from './20261227_093925_gaji_pns';
+import * as migration_20261227_094032_gaji_pns_isi from './20261227_094032_gaji_pns_isi';
 
 export const migrations = [
   {
@@ -40,6 +42,16 @@ export const migrations = [
   {
     up: migration_20261227_083824_iklan_ads.up,
     down: migration_20261227_083824_iklan_ads.down,
-    name: '20261227_083824_iklan_ads'
+    name: '20261227_083824_iklan_ads',
+  },
+  {
+    up: migration_20261227_093925_gaji_pns.up,
+    down: migration_20261227_093925_gaji_pns.down,
+    name: '20261227_093925_gaji_pns',
+  },
+  {
+    up: migration_20261227_094032_gaji_pns_isi.up,
+    down: migration_20261227_094032_gaji_pns_isi.down,
+    name: '20261227_094032_gaji_pns_isi'
   },
 ];

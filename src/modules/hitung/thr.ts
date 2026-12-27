@@ -1,5 +1,6 @@
-import { angka, brutoDanTer, isianRupiah, rp } from './gaji-bersih'
+import { angka, isianRupiah, rp } from './bantu'
 import { teksAngka } from './format'
+import { brutoDanTer } from './gaji-bersih'
 import { isianBpjsKesehatan, isianBpjsKetenagakerjaan, isianStatus, type StatusPtkp } from './pajak'
 import type { Rumus } from './rumus'
 

@@ -19,9 +19,10 @@ export const SLUG = {
   danaDaruratLama: 'dana-darurat-lama',
 } as const
 
-/** Enam kalkulator dari seed, diterbitkan `siapkan.ts`, dengan angka utama hasil contoh dari server. */
+/** Tujuh kalkulator dari seed, diterbitkan `siapkan.ts`, dengan angka utama hasil contoh dari server. */
 export const TOOLS_CONTOH = [
   { slug: 'gaji-bersih', nama: 'Gaji Bersih', utama: 'Rp\u00a07.554.552' },
+  { slug: 'gaji-pns', nama: 'Gaji PNS', utama: 'Rp\u00a03.362.715' },
   { slug: 'thr', nama: 'THR', utama: 'Rp\u00a06.500.000' },
   { slug: 'cicilan-kpr', nama: 'Cicilan & KPR', utama: 'Rp\u00a03.708.049' },
   { slug: 'dana-darurat', nama: 'Dana Darurat', utama: 'Rp\u00a030.000.000' },

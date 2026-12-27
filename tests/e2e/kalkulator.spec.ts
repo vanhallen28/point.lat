@@ -44,7 +44,7 @@ test('kartu di /tools membuka kalkulator: judul, hasil contoh dari server, penje
   expect(JSON.parse(jsonLd ?? '{}')['@graph'].map((n: { '@type': string }) => n['@type'])).toContain('WebApplication')
 })
 
-test('keenam kalkulator terbit dengan hasil contoh dari server', async ({ page }) => {
+test('ketujuh kalkulator terbit dengan hasil contoh dari server', async ({ page }) => {
   for (const tool of TOOLS_CONTOH) {
     const respons = await page.goto(`/tools/${tool.slug}`)
     expect(respons?.status(), tool.slug).toBe(200)

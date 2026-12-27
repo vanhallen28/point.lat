@@ -73,7 +73,7 @@ export const ParameterTools: CollectionConfig = {
       labels: { singular: 'Baris', plural: 'Baris' },
       admin: {
         description:
-          'Untuk parameter berbentuk tabel: tarif TER, lapisan Pasal 17, kategori IMT, faktor aktivitas, kelipatan dana darurat, konversi nilai. Batas berarti "sampai dengan"; kosongkan batas baris terakhir untuk tanpa batas.',
+          'Untuk parameter berbentuk tabel: tarif TER, lapisan Pasal 17, kategori IMT, faktor aktivitas, kelipatan dana darurat, konversi nilai. Batas berarti "sampai dengan"; kosongkan batas baris terakhir untuk tanpa batas. Khusus gaji pokok PNS, batas berarti masa kerja mulai (tahun).',
       },
       validate: (value: unknown, opsi: Parameters<typeof array>[1]) => {
         const dasar = array(value as unknown[], opsi)

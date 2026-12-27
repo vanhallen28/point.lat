@@ -31,7 +31,7 @@ test('mozaik pilihan redaksi: kartu besar dulu, kotak Hitung sendiri dengan tool
   const besar = await mozaik.getByRole('link', { name: /Cara hitung gaji bersih/ }).boundingBox()
   const kecil = await mozaik.getByRole('link', { name: /Jadwal SNBT/ }).boundingBox()
   expect(besar!.height).toBeGreaterThan(kecil!.height)
-  await expect(mozaik.getByRole('list').getByRole('link')).toHaveText(['Cicilan & KPR', 'Dana Darurat', 'Gaji Bersih', 'THR', 'IPK', 'BMI & Kalori'])
+  await expect(mozaik.getByRole('list').getByRole('link')).toHaveText(['Cicilan & KPR', 'Dana Darurat', 'Gaji Bersih', 'Gaji PNS', 'THR', 'IPK', 'BMI & Kalori'])
   await expect(mozaik.getByRole('link', { name: 'Semua tools' })).toHaveAttribute('href', '/tools')
 })
 
@@ -94,7 +94,7 @@ test('strip kalkulator dan baris rubrik: kalkulator terbit per pilar, satu baris
   const pita = page.getByRole('region', { name: 'Kalkulator point.' })
   await expect(pita).toHaveCSS('background-color', 'rgb(244, 241, 236)')
   await expect(pita.getByText('Rumus dan sumber aturannya ada di setiap kalkulator.')).toBeVisible()
-  await expect(pita.getByRole('listitem')).toHaveCount(6)
+  await expect(pita.getByRole('listitem')).toHaveCount(7)
   await expect(pita.getByRole('link', { name: /Gaji Bersih/ })).toHaveAttribute('href', '/tools/gaji-bersih')
   await expect(pita.getByRole('link', { name: 'Semua kalkulator' })).toHaveAttribute('href', '/tools')
 

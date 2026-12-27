@@ -4,18 +4,20 @@ import { bmiKalori } from './bmi-kalori'
 import { cicilanKpr } from './cicilan-kpr'
 import { danaDarurat } from './dana-darurat'
 import { gajiBersih } from './gaji-bersih'
+import { gajiPns } from './gaji-pns'
 import { ipk } from './ipk'
-import { tengahKalimat } from './format'
-import { bacaMasukan, contohMasukan } from './masukan'
-import { buatAturan, ParameterKosong, periksaDokumen, type Aturan, type GalatParameter } from './parameter'
+import { contohMasukan } from './masukan'
+import { aturanUntuk, BELUM_TERSEDIA, definisiDari, hitungDengan, isianDengan, pesanKosong } from './mesin'
+import { ParameterKosong, periksaDokumen, type GalatParameter } from './parameter'
 import type { Rumus } from './rumus'
 import { thr } from './thr'
-import type { DefinisiParameter, Hasil, Isian, Kalkulator, Masukan, ParameterTersimpan, TeksIsian } from './tipe'
+import type { Hasil, Kalkulator, Masukan, ParameterTersimpan, TeksIsian } from './tipe'
 
 /**
  * Modul hitung (spesifikasi §5): `hitung(toolId, masukan, tanggal, parameter)` adalah satu-satunya
  * titik masuk perhitungan. Fungsi murni tanpa akses database, jadi dipakai sama persis di server
- * (hasil contoh, log parameter) dan di browser (kalkulator). Parameter dari CMS dikirim pemanggil;
+ * (hasil contoh, log parameter) dan di browser (kalkulator, lewat `muatPenghitung` di `muat.ts` yang hanya
+ * mengunduh rumus halaman itu). Parameter dari CMS dikirim pemanggil;
  * pemilihan parameter sesuai tanggal dan cadangan "parameter terakhir yang valid" ada di sini.
  *
  * - `siapkanKalkulator` untuk halaman: isian form, contoh masukan, teks tombol, parameter yang berlaku.
@@ -27,6 +29,7 @@ import type { DefinisiParameter, Hasil, Isian, Kalkulator, Masukan, ParameterTer
 
 const RUMUS: Record<ToolId, Rumus> = {
   'gaji-bersih': gajiBersih,
+  'gaji-pns': gajiPns,
   thr,
   'cicilan-kpr': cicilanKpr,
   'dana-darurat': danaDarurat,
@@ -34,58 +37,17 @@ const RUMUS: Record<ToolId, Rumus> = {
   ipk,
 }
 
-const BELUM_TERSEDIA = 'Kalkulator ini belum tersedia.'
-
-const definisiDari = (rumus: Rumus): DefinisiParameter[] => rumus.sumber.flatMap((id) => RUMUS[id]?.parameter ?? [])
-
-function aturanUntuk(rumus: Rumus, parameter: ParameterTersimpan[], tanggal: Date | string) {
-  return buatAturan(definisiDari(rumus), parameter.filter((p) => rumus.sumber.includes(p.toolId)), tanggal)
-}
-
-/** Label dan bantuan dari CMS menimpa teks bawaan, termasuk kolom isian baris. Label kosong diabaikan. */
-function timpaTeks<T extends Isian>(isian: T, teks: TeksIsian | undefined): T {
-  const cms = teks?.[isian.kunci]
-  const hasil = cms ? { ...isian, label: cms.label.trim() || isian.label, bantuan: cms.bantuan?.trim() || null } : isian
-  if (hasil.jenis !== 'baris') return hasil
-  return { ...hasil, kolom: [timpaTeks(hasil.kolom[0], teks), timpaTeks(hasil.kolom[1], teks)] }
-}
-
-const isianDengan = (rumus: Rumus, aturan: Aturan, teks: TeksIsian | undefined) =>
-  rumus.isian(aturan).map((i) => timpaTeks(i, teks))
-
-const pesanKosong = (galat: ParameterKosong) =>
-  `Kalkulator ini sedang diperbarui: angka ${tengahKalimat(galat.label)} belum tersedia. Coba lagi nanti.`
-
-export function hitung(
-  toolId: ToolId,
-  masukan: Masukan,
-  tanggal: Date | string,
-  parameter: ParameterTersimpan[],
-  teks?: TeksIsian,
-): Hasil {
-  const rumus = RUMUS[toolId]
-  if (!rumus) return { ok: false, galat: {}, pesan: BELUM_TERSEDIA }
-  const aturan = aturanUntuk(rumus, parameter, tanggal)
-  try {
-    const { nilai, galat } = bacaMasukan(isianDengan(rumus, aturan, teks), masukan)
-    if (Object.keys(galat).length > 0) return { ok: false, galat, pesan: null }
-    const hasil = rumus.hitung(nilai, aturan)
-    if ('galat' in hasil) return { ok: false, galat: hasil.galat, pesan: null }
-    return { ok: true, ...hasil, peringatan: [...aturan.peringatan] }
-  } catch (galat) {
-    if (galat instanceof ParameterKosong) return { ok: false, galat: {}, pesan: pesanKosong(galat) }
-    throw galat
-  }
-}
+export const hitung = (toolId: ToolId, masukan: Masukan, tanggal: Date | string, parameter: ParameterTersimpan[], teks?: TeksIsian): Hasil =>
+  hitungDengan(RUMUS, toolId, masukan, tanggal, parameter, teks)
 
 export function siapkanKalkulator(toolId: ToolId, parameter: ParameterTersimpan[], tanggal: Date | string, teks?: TeksIsian): Kalkulator {
   const rumus = RUMUS[toolId]
   if (!rumus) return { isian: [], contoh: {}, tombol: '', lanjutan: null, dasar: [], peringatan: [], pesan: BELUM_TERSEDIA }
-  const aturan = aturanUntuk(rumus, parameter, tanggal)
+  const aturan = aturanUntuk(RUMUS, rumus, parameter, tanggal)
   try {
     const isian = isianDengan(rumus, aturan, teks)
     // Semua parameter wajib ada; yang pertama kosong melempar `ParameterKosong`.
-    for (const d of definisiDari(rumus)) {
+    for (const d of definisiDari(RUMUS, rumus)) {
       if (d.jenis === 'angka') aturan.angka(d.kunci)
       else aturan.tabel(d.kunci)
     }

@@ -8,6 +8,17 @@ Setiap pembaruan yang dikirim ke pemilik punya nomor versi `vX.Y.Z`, dipakai di 
 
 Versi yang terpasang di komputer: jalankan `git describe --tags` di folder proyek. Versi yang jalan di Vercel: lihat commit deploy di Deployments, sama dengan commit tag versinya.
 
+## v1.8.0 (27 Desember 2026)
+
+Kalkulator ketujuh: **Gaji PNS** di `/tools/gaji-pns`.
+
+- **Isinya:** gaji bersih PNS dan CPNS sebulan dari golongan (I/a sampai IV/e), masa kerja, keluarga, dan jabatan, ditambah tunjangan kinerja bila diisi. Rincian menampilkan setiap tunjangan dan potongan, dan halamannya memuat penjelasan, sumber aturan, dan pertanyaan umum.
+- **Langsung terbit** saat pembaruan dirilis. Halamannya bisa dibuka saat itu juga; daftar Tools, beranda, dan sitemap menyusul paling lama satu jam.
+- **Angka aturan bisa kamu ubah** di admin, Parameter tools: tabel gaji pokok per golongan (PP 5/2024), tunjangan, iuran, dan harga beras. Bila gaji PNS naik, tambah parameter baru dengan tanggal berlakunya.
+- **Yang perlu dicek:** harga beras Rp7.242 per kg berasal dari aturan 2015, dan hasilnya belum dicocokkan dengan slip gaji asli.
+- Halaman tools lebih ringan: setiap kalkulator hanya mengunduh rumusnya sendiri.
+- Database: migrasi `gaji_pns` dan `gaji_pns_isi` dijalankan otomatis saat build Vercel; tidak ada SQL yang perlu dijalankan manual. Tanpa dependensi baru.
+
 ## v1.7.0 (27 Desember 2026)
 
 Panel **Iklan & Ads** di admin, seperti contoh yang kamu kirim: satu halaman untuk pixel dan tag, kode khusus, event konversi, verifikasi domain, persetujuan cookie, Google AdSense, banner sponsor, dan Laporan.
