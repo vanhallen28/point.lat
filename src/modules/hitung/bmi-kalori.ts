@@ -1,4 +1,4 @@
-import { angka } from './gaji-bersih'
+import { angka } from './bantu'
 import { teksAngka } from './format'
 import type { Rumus } from './rumus'
 

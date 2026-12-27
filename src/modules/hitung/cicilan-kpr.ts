@@ -1,4 +1,4 @@
-import { angka, isianRupiah, rp } from './gaji-bersih'
+import { angka, isianRupiah, rp } from './bantu'
 import { teksAngka } from './format'
 import { persenDari, type Rumus } from './rumus'
 

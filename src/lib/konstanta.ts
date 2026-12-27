@@ -19,6 +19,7 @@ export type WarnaPilar = keyof typeof WARNA_PILAR
 
 export const TOOL_IDS = [
   'gaji-bersih',
+  'gaji-pns',
   'thr',
   'cicilan-kpr',
   'dana-darurat',
@@ -29,6 +30,7 @@ export type ToolId = (typeof TOOL_IDS)[number]
 
 export const LABEL_TOOL: Record<ToolId, string> = {
   'gaji-bersih': 'Gaji Bersih',
+  'gaji-pns': 'Gaji PNS',
   thr: 'THR',
   'cicilan-kpr': 'Cicilan & KPR',
   'dana-darurat': 'Dana Darurat',

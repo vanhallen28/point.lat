@@ -42,14 +42,14 @@ describe('seed', () => {
     expect(beranda.tataLetak?.[0]?.blockType).toBe('heroBeranda')
   })
 
-  it('membuat enam tools draf dan parameternya sekali saja', async () => {
+  it('membuat tujuh tools draf dan parameternya sekali saja', async () => {
     const payload = await getTestPayload()
     // Tes lain membuat dan menghapus tools dengan toolId yang sama, jadi seed diulang dari keadaan bersih.
     await payload.delete({ collection: 'tools', where: { toolId: { in: TOOLS_AWAL.map((t) => t.toolId) } } })
     await payload.delete({ collection: 'parameter-tools', where: { id: { exists: true } } })
 
     const pertama = await seed(payload)
-    expect([pertama.tools, pertama.parameter]).toEqual([6, PARAMETER_AWAL.length])
+    expect([pertama.tools, pertama.parameter]).toEqual([7, PARAMETER_AWAL.length])
     const kedua = await seed(payload)
     expect([kedua.tools, kedua.parameter]).toEqual([0, 0])
 
@@ -59,6 +59,7 @@ describe('seed', () => {
       ['cicilan-kpr', 'draft', 'uang-karier'],
       ['dana-darurat', 'draft', 'uang-karier'],
       ['gaji-bersih', 'draft', 'uang-karier'],
+      ['gaji-pns', 'draft', 'uang-karier'],
       ['ipk', 'draft', 'belajar'],
       ['thr', 'draft', 'uang-karier'],
     ])

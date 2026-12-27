@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState, type FocusEvent, type FormEvent } from 'react'
 
 import type { ToolId, WarnaPilar } from '@/lib/konstanta'
-import { hitung, teksRibuan, type HasilBerhasil, type Isian, type Masukan, type ParameterTersimpan, type TeksIsian } from '@/modules/hitung'
+import type { Hasil, HasilBerhasil, Isian, Masukan, ParameterTersimpan, TeksIsian } from '@/modules/hitung'
+import { teksRibuan } from '@/modules/hitung/format'
+import { muatPenghitung, type Penghitung } from '@/modules/hitung/muat'
 
 import { barisAwal, FormKalkulator, idIsian } from './FormKalkulator'
 import { HasilKalkulator } from './HasilKalkulator'
@@ -30,7 +32,7 @@ const RUPIAH_POLOS = /^\s*(rp\.?)?\s*\d[\d.\s]*$/i
  * Kalkulator di browser: membaca form, memanggil modul hitung dengan parameter dari CMS dan tanggal
  * hari ini, lalu menampilkan hasil atau galat. Galat tampil di bawah field (`aria-live`), fokus pindah
  * ke isian pertama yang salah, dan hasil diumumkan lewat `role="status"`. Validasi juga jalan saat
- * isian ditinggalkan; isian rupiah dirapikan saat itu.
+ * isian ditinggalkan; isian rupiah dirapikan saat itu. Rumusnya diunduh setelah halaman hidup (`muatPenghitung`).
  */
 export function Kalkulator({ id, toolId, isian, contoh, tombol, lanjutan, parameter, teks, hasilContoh, warna }: Props) {
   const [hasil, setHasil] = useState(hasilContoh)
@@ -40,6 +42,25 @@ export function Kalkulator({ id, toolId, isian, contoh, tombol, lanjutan, parame
   const [pengumuman, setPengumuman] = useState('')
   const kotakHasil = useRef<HTMLElement>(null)
   const fokusBerikut = useRef<string | null>(null)
+  const penghitung = useRef<Penghitung | null>(null)
+
+  useEffect(() => {
+    // Gagal di sini tidak apa-apa: rumus diminta lagi saat pembaca menghitung.
+    muatPenghitung(toolId).then((p) => (penghitung.current = p), () => {})
+  }, [toolId])
+
+  /**
+   * Menghitung lalu meneruskan hasilnya. Langsung (sinkron) bila rumus sudah termuat: skrip konversi memeriksa galat
+   * form 50 ms setelah kiriman. Bila belum, isian yang sudah dibaca menunggu rumusnya.
+   */
+  function hitung(masukan: Masukan, lanjut: (h: Hasil) => void) {
+    const jalankan = (p: Penghitung) => lanjut(p(masukan, new Date(), parameter, teks))
+    if (penghitung.current) return jalankan(penghitung.current)
+    muatPenghitung(toolId).then(
+      (p) => jalankan((penghitung.current = p)),
+      () => setPengumuman('Kalkulator gagal dimuat. Periksa koneksimu, lalu coba lagi.'),
+    )
+  }
 
   // Fokus dipindah setelah React menggambar ulang: ke baris baru, ke tombol tambah setelah baris
   // dihapus, atau ke isian salah pertama (bagian `<details>` yang menyimpannya dibuka dulu).
@@ -79,7 +100,10 @@ export function Kalkulator({ id, toolId, isian, contoh, tombol, lanjutan, parame
 
   function kirim(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    const h = hitung(toolId, baca(e.currentTarget), new Date(), parameter, teks)
+    hitung(baca(e.currentTarget), tampilkan)
+  }
+
+  function tampilkan(h: Hasil) {
     if (!h.ok) {
       setGalat(h.galat)
       const jumlah = Object.keys(h.galat).length
@@ -110,13 +134,14 @@ export function Kalkulator({ id, toolId, isian, contoh, tombol, lanjutan, parame
       : el.name
     // Isian kosong yang belum pernah salah tidak langsung ditandai saat dilewati dengan Tab.
     if (el.value.trim() === '' && !galat[kunciGalat]) return
-    const h = hitung(toolId, baca(e.currentTarget), new Date(), parameter, teks)
-    const pesan = h.ok ? undefined : h.galat[kunciGalat]
-    setGalat((lama) => {
-      const baru = { ...lama }
-      if (pesan) baru[kunciGalat] = pesan
-      else delete baru[kunciGalat]
-      return baru
+    hitung(baca(e.currentTarget), (h) => {
+      const pesan = h.ok ? undefined : h.galat[kunciGalat]
+      setGalat((lama) => {
+        const baru = { ...lama }
+        if (pesan) baru[kunciGalat] = pesan
+        else delete baru[kunciGalat]
+        return baru
+      })
     })
   }
 

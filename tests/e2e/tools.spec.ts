@@ -14,7 +14,7 @@ test('tombol Tools di header membuka indeks kalkulator per pilar', async ({ page
   await expect(page).toHaveTitle('Tools · point.')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tools')
   await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Uang & Karier', 'Belajar', 'Sehat'])
-  await expect(page.getByRole('heading', { level: 3 })).toHaveText(['Cicilan & KPR', 'Dana Darurat', 'Gaji Bersih', 'THR', 'IPK', 'BMI & Kalori'])
+  await expect(page.getByRole('heading', { level: 3 })).toHaveText(['Cicilan & KPR', 'Dana Darurat', 'Gaji Bersih', 'Gaji PNS', 'THR', 'IPK', 'BMI & Kalori'])
   await expect(page.getByRole('link', { name: /Hitung Gaji Bersih/ })).toHaveAttribute('href', '/tools/gaji-bersih')
 })
 

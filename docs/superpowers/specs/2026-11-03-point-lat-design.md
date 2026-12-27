@@ -21,6 +21,7 @@
 | 2026-11-10 | v1.5.0 | Statistik kunjungan di beranda admin: Hari ini, 7 hari, 30 hari, Total, kalender rentang dan Unduh CSV, grafik, sedang online, negara, kota, sumber (mesin pencari, media sosial, asisten AI, situs lain), halaman dan halaman masuk, perangkat, dan peramban. Dicatat point. sendiri tanpa cookie dan tanpa menyimpan IP, dengan saklar di Fitur (§26, permintaan pemilik) |
 | 2026-11-10 | v1.6.0 | Otomasi artikel: AI mengusulkan topik, pemilik menyetujui, AI menulis draf lengkap dengan kartu sampul, pemilik mereview, lalu draf terbit sendiri di slot jadwal pilihan pemilik dan dikabarkan ke mesin pencari. Cron Vercel menjadi enam jadwal terbit dan lima jadwal otomasi sehari (§27, permintaan pemilik) |
 | 2026-12-27 | v1.7.0 | Panel Iklan & Ads seperti contoh pemilik: saklar utama, pixel dan tag Google (Analytics, Tag Manager, Ads), Meta, TikTok, dan platform lain cukup dengan ID, Kode khusus (pengganti Kode sematan), event konversi, verifikasi domain, teks banner persetujuan, Google AdSense, banner sponsor, dan halaman Laporan tayangan, klik, dan konversi yang dihitung situs sendiri (§28, permintaan pemilik) |
+| 2026-12-27 | v1.8.0 | Kalkulator Gaji PNS (`gaji-pns`) sebagai tools ketujuh, terbit lewat migrasi, dan rumus dimuat per kalkulator di browser (permintaan pemilik). Pratinjau langsung yang semula direncanakan untuk v1.8.0 pindah ke versi berikutnya |
 
 ---
 

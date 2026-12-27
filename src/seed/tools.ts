@@ -1,4 +1,4 @@
-import type { Payload } from 'payload'
+import type { Payload, PayloadRequest } from 'payload'
 
 import type { ToolId } from '@/lib/konstanta'
 import type { IsiLexical } from '@/lib/lexical'
@@ -8,7 +8,7 @@ import type { Tool } from '@/payload-types'
 import { PARAMETER_AWAL } from './parameter-tools'
 
 /**
- * Enam kalkulator MVP (spesifikasi §3) sebagai draf: ringkasan, bantuan input, penjelasan rumus,
+ * Enam kalkulator MVP (spesifikasi §3) dan Gaji PNS (v1.8.0) sebagai draf: ringkasan, bantuan input, penjelasan rumus,
  * contoh hitung, FAQ, dan sumber aturan yang sudah diverifikasi 5 November 2026. Pemilik membaca
  * ulang lalu menerbitkannya dari admin. Angka contoh sama dengan hasil kalkulator untuk isi form awal.
  */
@@ -36,6 +36,9 @@ const DIAKSES_V130 = '2026-11-10T00:00:00.000Z'
 type Sumber = NonNullable<Tool['sumberAturan']>[number]
 const sumber = (judul: string, url: string, penerbit: string): Sumber => ({ judul, url, penerbit, diaksesPada: DIAKSES })
 const sumberBaru = (judul: string, url: string, penerbit: string): Sumber => ({ judul, url, penerbit, diaksesPada: DIAKSES_V130 })
+
+/** Sumber kalkulator Gaji PNS (v1.8.0). */
+const sumberPns = (judul: string, url: string, penerbit: string): Sumber => ({ judul, url, penerbit, diaksesPada: '2026-12-27T00:00:00.000Z' })
 
 const S = {
   ter: sumber('Lampiran PP 58 Tahun 2023: tarif efektif PPh Pasal 21', 'https://www.pajak.go.id/sites/default/files/lampiran/Lampiran%20PP58TAHUN2023.pdf', 'DJP'),
@@ -111,6 +114,33 @@ const S = {
     'https://wartaekonomi.co.id/read618898/kpr-subsidi-tenor-40-tahun-resmi-berlaku-bunga-tetap-5',
     'Warta Ekonomi',
   ),
+  pp5: sumberPns('PP 5 Tahun 2024: tabel gaji pokok PNS', 'https://luk.tsipil.ugm.ac.id/atur/PP5-2024GajiPNS.pdf', 'Universitas Gadjah Mada'),
+  pp7: sumberPns('PP 7 Tahun 1977: gaji CPNS dan tunjangan keluarga', 'https://peraturan.go.id/files/PP+NO+7+TH+1977.pdf', 'Kementerian Hukum'),
+  pp51: sumberPns('PP 51 Tahun 1992: tunjangan suami atau istri 10%', 'https://peraturan.go.id/files/PP+NO+51+TH+1992.pdf', 'Kementerian Hukum'),
+  anakPns: sumberPns(
+    'Jumlah tunjangan anak PNS',
+    'https://djpb.kemenkeu.go.id/kppn/palembang/id/data-publikasi/berita-terbaru/3334-jumlah-tunjangan-anak-pns-pada-kppn-palembang.html',
+    'KPPN Palembang',
+  ),
+  berasPns: sumberPns(
+    'Cara menghitung tunjangan beras PNS (mengutip PER-3/PB/2015)',
+    'https://tirto.id/cara-menghitung-tunjangan-beras-pangan-pns-2024-dan-besarannya-gWxW',
+    'Tirto',
+  ),
+  perpres12: sumberPns('Perpres 12 Tahun 2006: tunjangan umum PNS', 'https://jdih.kemenkeu.go.id/fulltext/2006/12tahun2006perpres.htm', 'JDIH Kementerian Keuangan'),
+  perpres26: sumberPns('Perpres 26 Tahun 2007: tunjangan jabatan struktural', 'https://peraturan.go.id/files/ps26-2007.pdf', 'Kementerian Hukum'),
+  keppres8: sumberPns('Keppres 8 Tahun 1977: iuran wajib pegawai', 'https://peraturan.go.id/files/kp8-1977.pdf', 'Kementerian Hukum'),
+  permenhan32: sumberPns(
+    'Permenhan 32 Tahun 2017: dasar hitung iuran wajib pegawai',
+    'https://www.kemhan.go.id/renhan/wp-content/uploads/2018/02/PERMENHAN-NO.-32-THN-2017-TTG-PENGHASILAN-CPNSPNS.pdf',
+    'Kementerian Pertahanan',
+  ),
+  perpres75: sumberPns(
+    'Perpres 75 Tahun 2019: dasar iuran BPJS Kesehatan PNS',
+    'https://perpajakan.ddtc.co.id/sumber-hukum/peraturan-pusat/peraturan-presiden-75-tahun-2019',
+    'DDTC',
+  ),
+  pp80: sumberPns('PP 80 Tahun 2010: PPh 21 atas penghasilan dari APBN dan APBD', 'https://jdih.kemenkeu.go.id/api/download/fulltext/2010/80TAHUN2010PP.htm', 'JDIH Kementerian Keuangan'),
   ugm: sumber('Grading System', 'https://admission.ugm.ac.id/wp-content/uploads/sites/330/2025/04/Grading-System.pdf', 'Universitas Gadjah Mada'),
 }
 
@@ -217,6 +247,100 @@ export const TOOLS_AWAL: ToolAwal[] = [
       judulSEO: 'Kalkulator Gaji Bersih 2026 dengan PPh 21 TER dan BPJS',
       metaDeskripsi:
         'Hitung gaji bersih setelah PPh 21 TER dan iuran BPJS 2026, termasuk potongan di bulan Desember. Lengkap dengan rumus, contoh hitung, dan sumber aturan resmi.',
+    },
+  },
+  {
+    toolId: 'gaji-pns',
+    nama: 'Gaji PNS',
+    pilar: 'uang-karier',
+    ringkasan: 'Hitung perkiraan gaji bersih PNS dan CPNS dari golongan, masa kerja, keluarga, dan jabatan, lengkap dengan potongannya.',
+    penjelasan: isi(
+      h2('Rumus gaji PNS'),
+      p('Gaji bersih PNS adalah gaji pokok ditambah semua tunjangan, lalu dikurangi iuran wajib pegawai (IWP) dan BPJS Kesehatan.'),
+      daftar([
+        'Penghasilan = gaji pokok + tunjangan suami atau istri + tunjangan anak + tunjangan beras + tunjangan umum atau jabatan + tunjangan kinerja.',
+        'Potongan = IWP 8% + BPJS Kesehatan 1%.',
+        'Gaji bersih = penghasilan - potongan.',
+      ]),
+      h2('Gaji pokok menurut golongan dan masa kerja'),
+      p(
+        'Gaji pokok mengikuti tabel di lampiran PP 5 Tahun 2024, dari Rp1.685.700 untuk golongan I/a tanpa masa kerja sampai Rp6.373.200 untuk IV/e dengan masa kerja 32 tahun. Tabel setiap golongan bisa kamu buka di bagian Angka aturan yang dipakai.',
+      ),
+      p(
+        'Kalau masa kerjamu ada di antara dua baris tabel, yang dipakai adalah baris terakhir yang sudah dicapai. Golongan III/a dengan masa kerja 3 tahun, misalnya, memakai baris 2 tahun. CPNS menerima 80% dari gaji pokok golongannya.',
+      ),
+      h2('Tunjangan yang dihitung'),
+      daftar([
+        'Suami atau istri: 10% dari gaji pokok.',
+        'Anak: 2% dari gaji pokok per anak, paling banyak 2 anak.',
+        'Beras: 10 kg per orang, termasuk pegawainya. Dengan harga Rp7.242 per kg, nilainya Rp72.420 per orang.',
+        'Umum: Rp175.000 untuk golongan I, Rp180.000 untuk II, Rp185.000 untuk III, dan Rp190.000 untuk IV. Tunjangan ini hanya untuk pegawai tanpa tunjangan jabatan.',
+        'Jabatan struktural: Rp360.000 untuk eselon V.a sampai Rp5.500.000 untuk eselon I.a.',
+        'Jabatan fungsional dan tunjangan kinerja atau TPP: kamu isi sendiri, karena besarannya berbeda menurut jabatan, instansi, dan daerah.',
+      ]),
+      h2('Potongan dari gaji'),
+      p(
+        'IWP sebesar 8% dihitung dari gaji pokok dan tunjangan keluarga: 4,75% untuk pensiun dan 3,25% untuk tabungan hari tua. BPJS Kesehatan 1% dihitung dari gaji pokok, tunjangan keluarga, tunjangan umum atau jabatan, dan tunjangan kinerja. Dasar BPJS dibatasi Rp12.000.000, jadi potongannya paling besar Rp120.000 sebulan.',
+      ),
+      h2('Contoh hitung'),
+      p('PNS golongan III/a dengan masa kerja 0 tahun, menikah, punya 2 anak, dan tanpa jabatan:'),
+      daftar(
+        [
+          'Gaji pokok: Rp2.785.700.',
+          'Tunjangan suami atau istri 10%: Rp278.570. Tunjangan 2 anak: Rp111.428.',
+          'Tunjangan beras untuk 4 orang: Rp289.680. Tunjangan umum: Rp185.000.',
+          'Jumlah penghasilan: Rp3.650.378.',
+          'IWP 8% x Rp3.175.698 = Rp254.056. BPJS Kesehatan 1% x Rp3.360.698 = Rp33.607.',
+          'Gaji bersih: Rp3.650.378 - Rp254.056 - Rp33.607 = Rp3.362.715.',
+        ],
+        true,
+      ),
+      h2('Batasan kalkulator'),
+      daftar([
+        'Untuk gaji bulanan PNS dan CPNS. PPPK, TNI, Polri, pensiunan, uang makan, THR, dan gaji ke-13 belum dihitung.',
+        'Harga beras memakai aturan tahun 2015. Bila angka di slip gajimu berbeda, pakai angka di slip gaji.',
+        'Potongan lain seperti koperasi, zakat, dan potongan kehadiran pada tunjangan kinerja tidak dihitung.',
+        'point. bukan situs BKN atau instansi pemerintah mana pun.',
+      ]),
+      h2('Cara memakai kalkulator ini'),
+      daftar(
+        [
+          'Pilih status, golongan, dan isi masa kerja golongan sesuai SK terakhirmu.',
+          'Pilih status keluarga dan jumlah anak yang ditanggung.',
+          'Pilih jabatan. Untuk jabatan fungsional, isi juga tunjangannya.',
+          'Isi tunjangan kinerja atau TPP bila ada, lalu cocokkan rinciannya dengan slip gajimu.',
+        ],
+        true,
+      ),
+    ),
+    faq: [
+      {
+        pertanyaan: 'Berapa gaji CPNS?',
+        jawaban:
+          'CPNS menerima 80% dari gaji pokok golongannya. CPNS III/a dengan masa kerja 0 tahun mendapat gaji pokok Rp2.228.560 dari Rp2.785.700. Tunjangan keluarga dihitung dari gaji pokok yang 80% itu.',
+      },
+      {
+        pertanyaan: 'Suami dan istri sama-sama PNS, siapa yang mendapat tunjangan keluarga?',
+        jawaban:
+          'Yang gaji pokoknya lebih tinggi. Bila itu pasanganmu, pilih "Menikah dengan sesama PNS yang gaji pokoknya lebih tinggi" supaya tunjangan suami atau istri dan anak tidak ikut dihitung di gajimu.',
+      },
+      {
+        pertanyaan: 'Apakah gaji PNS dipotong PPh 21?',
+        jawaban:
+          'Pajak atas penghasilan tetap bulanan dari APBN atau APBD ditanggung pemerintah, jadi tidak mengurangi hasil di sini. Honorarium berbeda: pajaknya dipotong langsung, 0% untuk golongan I dan II, 5% untuk III, dan 15% untuk IV.',
+      },
+      {
+        pertanyaan: 'Kenapa hasilnya berbeda dari slip gajiku?',
+        jawaban:
+          'Penyebab yang umum adalah pembulatan, potongan koperasi atau zakat, potongan kehadiran pada tunjangan kinerja, dan tunjangan khusus instansi atau wilayah.',
+      },
+    ],
+    sumberAturan: [S.pp5, S.pp7, S.pp51, S.anakPns, S.berasPns, S.perpres12, S.perpres26, S.keppres8, S.permenhan32, S.perpres75, S.perpres64, S.pp80],
+    seo: {
+      keyphrase: 'kalkulator gaji PNS',
+      judulSEO: 'Kalkulator Gaji PNS: Hitung Gaji Bersih per Golongan',
+      metaDeskripsi:
+        'Hitung perkiraan gaji bersih PNS dan CPNS dari golongan, masa kerja, keluarga, dan jabatan. Lengkap dengan tabel gaji pokok, rumus, dan dasar aturannya.',
     },
   },
   {
@@ -712,12 +836,34 @@ function bantuanAwal(toolId: ToolId): NonNullable<Tool['bantuanInput']> {
     .map((i) => ({ kunci: i.kunci, label: i.label, bantuan: i.bantuan }))
 }
 
+export type OpsiSeedTools = {
+  /** Hanya kalkulator ini beserta parameternya. Bawaan: semua. */
+  toolId?: ToolId
+  /** Langsung terbit, bukan draf. */
+  terbit?: boolean
+  /** Transaksi migrasi. */
+  req?: PayloadRequest
+}
+
 /**
- * Membuat tools yang belum ada (dicari lewat `toolId`, termasuk draf) dan parameter yang belum ada
- * (dicari lewat `toolId`, `kunci`, dan `berlakuMulai`). Aman dijalankan berkali-kali dan tidak menimpa
- * isian pemilik.
+ * Membuat parameter yang belum ada (dicari lewat `toolId`, `kunci`, dan `berlakuMulai`), lalu tools yang belum ada
+ * (dicari lewat `toolId`, termasuk draf). Aman dijalankan berkali-kali dan tidak menimpa isian pemilik.
  */
-export async function seedTools(payload: Payload): Promise<{ tools: number; parameter: number }> {
+export async function seedTools(payload: Payload, { toolId, terbit = false, req }: OpsiSeedTools = {}): Promise<{ tools: number; parameter: number }> {
+  const dipilih = <T extends { toolId: ToolId }>(daftarAwal: T[]) => daftarAwal.filter((d) => !toolId || d.toolId === toolId)
+  let parameter = 0
+  for (const p of dipilih(PARAMETER_AWAL)) {
+    const ada = await payload.find({
+      collection: 'parameter-tools',
+      where: { and: [{ toolId: { equals: p.toolId } }, { kunci: { equals: p.kunci } }, { berlakuMulai: { equals: p.berlakuMulai } }] },
+      limit: 1,
+      depth: 0,
+      req,
+    })
+    if (ada.totalDocs > 0) continue
+    await payload.create({ collection: 'parameter-tools', data: p, req })
+    parameter++
+  }
   const slugPilar = [...new Set(TOOLS_AWAL.map((t) => t.pilar))]
   const { docs: daftarPilar } = await payload.find({
     collection: 'pilar',
@@ -725,31 +871,21 @@ export async function seedTools(payload: Payload): Promise<{ tools: number; para
     limit: slugPilar.length,
     depth: 0,
     select: { slug: true },
+    req,
   })
   const idPilar = new Map(daftarPilar.map((d) => [d.slug, d.id]))
   let tools = 0
-  for (const t of TOOLS_AWAL) {
-    const ada = await payload.find({ collection: 'tools', where: { toolId: { equals: t.toolId } }, draft: true, limit: 1, depth: 0 })
+  for (const t of dipilih(TOOLS_AWAL)) {
+    const ada = await payload.find({ collection: 'tools', where: { toolId: { equals: t.toolId } }, draft: true, limit: 1, depth: 0, req })
     const pilar = idPilar.get(t.pilar)
     if (ada.totalDocs > 0 || !pilar) continue
     await payload.create({
       collection: 'tools',
-      draft: true,
-      data: { ...t, _status: 'draft', slug: t.toolId, pilar, bantuanInput: bantuanAwal(t.toolId) },
+      draft: !terbit,
+      data: { ...t, _status: terbit ? 'published' : 'draft', slug: t.toolId, pilar, bantuanInput: bantuanAwal(t.toolId) },
+      req,
     })
     tools++
-  }
-  let parameter = 0
-  for (const p of PARAMETER_AWAL) {
-    const ada = await payload.find({
-      collection: 'parameter-tools',
-      where: { and: [{ toolId: { equals: p.toolId } }, { kunci: { equals: p.kunci } }, { berlakuMulai: { equals: p.berlakuMulai } }] },
-      limit: 1,
-      depth: 0,
-    })
-    if (ada.totalDocs > 0) continue
-    await payload.create({ collection: 'parameter-tools', data: p })
-    parameter++
   }
   return { tools, parameter }
 }

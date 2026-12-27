@@ -28,6 +28,7 @@ const HALAMAN_ANGGARAN = [
   `/video/${SLUG_VIDEO.pph21}`,
   '/tools',
   '/tools/gaji-bersih',
+  '/tools/gaji-pns',
   '/tools/ipk',
   '/cari?q=gaji',
 ]

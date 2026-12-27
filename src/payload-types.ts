@@ -463,7 +463,7 @@ export interface Tool {
   /**
    * Rumus kalkulator yang dipakai halaman ini (modul hitung, Rencana 5).
    */
-  toolId: 'gaji-bersih' | 'thr' | 'cicilan-kpr' | 'dana-darurat' | 'bmi-kalori' | 'ipk';
+  toolId: 'gaji-bersih' | 'gaji-pns' | 'thr' | 'cicilan-kpr' | 'dana-darurat' | 'bmi-kalori' | 'ipk';
   /**
    * Satu-dua kalimat di atas kalkulator. Dipakai juga sebagai meta default.
    */
@@ -789,7 +789,7 @@ export interface UsulanTopik {
    * Kenapa topik ini dicari dan apa yang didapat pembaca. Ikut dibaca AI saat menulis.
    */
   alasan?: string | null;
-  tools?: ('gaji-bersih' | 'thr' | 'cicilan-kpr' | 'dana-darurat' | 'bmi-kalori' | 'ipk')[] | null;
+  tools?: ('gaji-bersih' | 'gaji-pns' | 'thr' | 'cicilan-kpr' | 'dana-darurat' | 'bmi-kalori' | 'ipk')[] | null;
   /**
    * Ubah ke Disetujui supaya ditulis, atau Ditolak supaya tidak diusulkan lagi.
    */
@@ -853,7 +853,7 @@ export interface PelangganNewsletter {
  */
 export interface ParameterTool {
   id: number;
-  toolId: 'gaji-bersih' | 'thr' | 'cicilan-kpr' | 'dana-darurat' | 'bmi-kalori' | 'ipk';
+  toolId: 'gaji-bersih' | 'gaji-pns' | 'thr' | 'cicilan-kpr' | 'dana-darurat' | 'bmi-kalori' | 'ipk';
   /**
    * Nama parameter di modul hitung, misalnya ptkp-dasar atau ter-a. Kunci yang tidak dikenal ditolak beserta daftar kunci yang benar.
    */
@@ -863,7 +863,7 @@ export interface ParameterTool {
    */
   nilai?: number | null;
   /**
-   * Untuk parameter berbentuk tabel: tarif TER, lapisan Pasal 17, kategori IMT, faktor aktivitas, kelipatan dana darurat, konversi nilai. Batas berarti "sampai dengan"; kosongkan batas baris terakhir untuk tanpa batas.
+   * Untuk parameter berbentuk tabel: tarif TER, lapisan Pasal 17, kategori IMT, faktor aktivitas, kelipatan dana darurat, konversi nilai. Batas berarti "sampai dengan"; kosongkan batas baris terakhir untuk tanpa batas. Khusus gaji pokok PNS, batas berarti masa kerja mulai (tahun).
    */
   tabel?:
     | {

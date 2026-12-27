@@ -26,6 +26,7 @@ const idPenulis = (situs: Situs, slug: string) => `${urlAbsolut(situs, pathFor({
 /** Kategori Google untuk WebApplication per kalkulator. */
 const KATEGORI_TOOL: Record<ToolId, string> = {
   'gaji-bersih': 'FinanceApplication',
+  'gaji-pns': 'FinanceApplication',
   thr: 'FinanceApplication',
   'cicilan-kpr': 'FinanceApplication',
   'dana-darurat': 'FinanceApplication',

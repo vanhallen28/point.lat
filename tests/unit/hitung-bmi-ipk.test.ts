@@ -95,6 +95,6 @@ describe('IPK', () => {
 describe('semua parameter awal sah', () => {
   it('setiap dokumen seed lolos validasi CMS', () => {
     expect(PARAMETER_AWAL.map((p) => [p.kunci, periksaParameter(p)]).filter(([, g]) => Object.keys(g).length > 0)).toEqual([])
-    expect(PARAMETER_AWAL).toHaveLength(22)
+    expect(PARAMETER_AWAL).toHaveLength(49)
   })
 })
