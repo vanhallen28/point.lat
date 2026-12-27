@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 
-import { periksaAxe, periksaTanpaGeserHorizontal } from './bantu'
+import { masuk, periksaAxe, periksaTanpaGeserHorizontal } from './bantu'
 import { ADMIN_E2E, h2, isi, p, UKURAN_LAYAR } from './data'
 
 /**
@@ -11,7 +11,7 @@ const drafTes: number[] = []
 
 test.afterEach(async ({ page }) => {
   await page.goto('about:blank')
-  await page.request.post('/api/pengguna/login', { data: ADMIN_E2E })
+  await masuk(page.request, ADMIN_E2E)
   for (const id of drafTes.splice(0)) expect((await page.request.delete(`/api/artikel/${id}?overrideLock=true`)).status()).toBe(200)
 })
 
@@ -20,16 +20,16 @@ test.afterEach(async ({ page }) => {
  * memanggil AI memakai penggunanya sendiri (sekaligus menguji bahwa editor, bukan hanya admin, boleh memakai).
  */
 async function masukEditor(page: Page) {
-  await page.request.post('/api/pengguna/login', { data: ADMIN_E2E })
+  await masuk(page.request, ADMIN_E2E)
   const email = `editor-${Date.now()}-${Math.random().toString(36).slice(2, 6)}@point.lat`
   const password = 'e2e-editor-hanya-untuk-tes'
   expect((await page.request.post('/api/pengguna', { data: { email, password, nama: 'Editor E2E', peran: 'editor' } })).status()).toBe(201)
-  await page.request.post('/api/pengguna/login', { data: { email, password } })
+  await masuk(page.request, { email, password })
 }
 
 /** Draf artikel baru lewat REST oleh pengguna yang sedang masuk (draf tidak divalidasi, jadi cukup isian yang diuji). */
 async function drafBaru(page: Page, data: Record<string, unknown> = {}, sebagai: 'admin' | 'editor' = 'editor'): Promise<number> {
-  if (sebagai === 'admin') await page.request.post('/api/pengguna/login', { data: ADMIN_E2E })
+  if (sebagai === 'admin') await masuk(page.request, ADMIN_E2E)
   else await masukEditor(page)
   const jawaban = await page.request.post('/api/artikel?draft=true', { data: { judul: `Draf asisten ${Date.now()}`, _status: 'draft', ...data } })
   expect(jawaban.status()).toBe(201)
@@ -122,7 +122,7 @@ test('saran meta dari adapter palsu: judul SEO dan Intinya diterapkan hanya lewa
 })
 
 test('brief dari keyword: perkiraan Claude terpisah dari data point., sumber resmi pilar, dan brief tersimpan bersama draf', async ({ page }) => {
-  await page.request.post('/api/pengguna/login', { data: ADMIN_E2E })
+  await masuk(page.request, ADMIN_E2E)
   const pilar = await idPilar(page, 'uang-karier')
   const id = await drafBaru(page, { ...ISI_ARTIKEL, pilar, tipe: 'explainer', seo: { keyphrase: 'cara hitung gaji bersih' } })
   const panel = await bukaAsisten(page, id)
@@ -186,7 +186,7 @@ test('galat API Claude: pesan jelas di sidebar, editor tetap bisa menulis', asyn
 })
 
 test('anggaran habis: tombol AI nonaktif dengan alasannya, cek pola dan cek klaim tetap bisa dipakai', async ({ page }) => {
-  await page.request.post('/api/pengguna/login', { data: ADMIN_E2E })
+  await masuk(page.request, ADMIN_E2E)
   expect((await page.request.post('/api/globals/asisten-ai', { data: { anggaranBulanan: 0 } })).status()).toBe(200)
   try {
     const id = await drafBaru(page, ISI_ARTIKEL)
@@ -197,7 +197,7 @@ test('anggaran habis: tombol AI nonaktif dengan alasannya, cek pola dan cek klai
     await expect(panel.getByRole('status').filter({ hasText: 'kalimat' })).toHaveText('Tidak ada tanda di 5 kalimat.')
     await periksaAxe(page, '.asisten')
   } finally {
-    await page.request.post('/api/pengguna/login', { data: ADMIN_E2E })
+    await masuk(page.request, ADMIN_E2E)
     await page.request.post('/api/globals/asisten-ai', { data: { anggaranBulanan: 10 } })
   }
 })

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { periksaAxe, periksaTanpaGeserHorizontal } from './bantu'
+import { masuk, periksaAxe, periksaTanpaGeserHorizontal } from './bantu'
 import { ADMIN_E2E, SLUG } from './data'
 
 /**
@@ -10,7 +10,7 @@ import { ADMIN_E2E, SLUG } from './data'
  */
 
 test('daftar Status indeks: "Cek sekarang" mengecek satu halaman lewat antrean, hasilnya tampil, lalu dibatasi 10 menit', async ({ page }) => {
-  await page.request.post('/api/pengguna/login', { data: ADMIN_E2E })
+  await masuk(page.request, ADMIN_E2E)
   const path = `/${SLUG.sehat}`
   const { docs } = await (await page.request.get(`/api/status-indeks?where[path][equals]=${path}&depth=0`)).json()
   const daftar = `/admin/collections/status-indeks?where[path][equals]=${encodeURIComponent(path)}`
@@ -42,7 +42,7 @@ test('daftar Status indeks: "Cek sekarang" mengecek satu halaman lewat antrean, 
 })
 
 test('dashboard SEO: "Pindai ulang sekarang" memindai tautan setelah respons, hasilnya tampil, lalu dibatasi 10 menit', async ({ page }) => {
-  await page.request.post('/api/pengguna/login', { data: ADMIN_E2E })
+  await masuk(page.request, ADMIN_E2E)
   // Mulai dari keadaan belum pernah dipindai (spec lain bisa sudah menjalankan cron).
   expect((await page.request.delete('/api/tugas-seo?where[jenis][equals]=tautan')).ok()).toBe(true)
   await page.goto('/admin/seo')
@@ -69,7 +69,7 @@ test('dashboard SEO: "Pindai ulang sekarang" memindai tautan setelah respons, ha
 for (const tema of ['light', 'dark'] as const) {
   test(`tombol "Cek sekarang" dan "Pindai ulang sekarang" tema ${tema}: lolos axe dan cincin fokus terlihat, tanpa geser horizontal di 375 px`, async ({ page }) => {
     await page.context().addCookies([{ name: 'payload-theme', value: tema, domain: 'localhost', path: '/' }])
-    await page.request.post('/api/pengguna/login', { data: ADMIN_E2E })
+    await masuk(page.request, ADMIN_E2E)
     await page.goto(`/admin/collections/status-indeks?where[path][equals]=${encodeURIComponent(`/${SLUG.tekno}`)}`)
     const tombol = page.getByRole('button', { name: `Cek sekarang /${SLUG.tekno}` })
     await tombol.focus()

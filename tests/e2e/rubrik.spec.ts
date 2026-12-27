@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { cegatCloudinary, periksaAxe, periksaTanpaGeserHorizontal } from './bantu'
+import { cegatCloudinary, periksaAxe, periksaTanpaGeserHorizontal, tokenMasuk } from './bantu'
 import { ADMIN_E2E, SLUG, SLUG_SUB, UKURAN_LAYAR } from './data'
 
 test.beforeEach(async ({ page }) => {
@@ -48,7 +48,7 @@ for (const { lebar, tinggi } of UKURAN_LAYAR) {
 }
 
 test('ganti slug subkategori: path lama /{pilar}/{subkategori} dialihkan permanen ke path baru', async ({ request }) => {
-  const { token } = await (await request.post('/api/pengguna/login', { data: ADMIN_E2E })).json()
+  const token = await tokenMasuk(request, ADMIN_E2E)
   const auth = { Authorization: `JWT ${token}` }
   const pilar = (await (await request.get('/api/pilar?where[slug][equals]=uang-karier', { headers: auth })).json()).docs[0]
   const slug = `asuransi-${Date.now()}`

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { cegatCloudinary, periksaAxe, periksaTanpaGeserHorizontal } from './bantu'
+import { cegatCloudinary, masuk, periksaAxe, periksaTanpaGeserHorizontal } from './bantu'
 import { ADMIN_E2E, USULAN_E2E } from './data'
 
 /**
@@ -11,7 +11,7 @@ test('kartu otomasi artikel: usulan menunggu, setujui, tolak, tulis draf, pengat
   const konteks = await browser.newContext({ viewport: { width: 1512, height: 1000 } })
   const page = await konteks.newPage()
   await cegatCloudinary(page)
-  await page.request.post('/api/pengguna/login', { data: ADMIN_E2E })
+  await masuk(page.request, ADMIN_E2E)
   await page.goto('/admin')
 
   const kartu = page.getByRole('region', { name: 'Otomasi artikel' })
@@ -48,7 +48,7 @@ test('kartu otomasi artikel 375px tanpa geser horizontal', async ({ browser }) =
   const konteks = await browser.newContext({ viewport: { width: 375, height: 900 } })
   const page = await konteks.newPage()
   await cegatCloudinary(page)
-  await page.request.post('/api/pengguna/login', { data: ADMIN_E2E })
+  await masuk(page.request, ADMIN_E2E)
   await page.goto('/admin')
   await expect(page.getByRole('region', { name: 'Otomasi artikel' })).toBeVisible()
   await periksaTanpaGeserHorizontal(page)

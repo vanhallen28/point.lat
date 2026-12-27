@@ -1,6 +1,6 @@
 import { expect, test, type APIRequestContext } from '@playwright/test'
 
-import { cegatCloudinary, periksaAxe, periksaTanpaGeserHorizontal } from './bantu'
+import { cegatCloudinary, periksaAxe, periksaTanpaGeserHorizontal, tokenMasuk } from './bantu'
 import { ADMIN_E2E, POPULER, SLUG, UKURAN_LAYAR } from './data'
 
 test.beforeEach(async ({ page }) => {
@@ -38,8 +38,7 @@ test('redirect manual dari CMS, termasuk di bawah /glosarium; kode 410 menjawab 
 })
 
 async function jumlahLog(request: APIRequestContext, path: string): Promise<number> {
-  const masuk = await request.post('/api/pengguna/login', { data: ADMIN_E2E })
-  const { token } = await masuk.json()
+  const token = await tokenMasuk(request, ADMIN_E2E)
   const log = await request.get(`/api/log-404?where[path][equals]=${encodeURIComponent(path)}`, {
     headers: { Authorization: `JWT ${token}` },
   })

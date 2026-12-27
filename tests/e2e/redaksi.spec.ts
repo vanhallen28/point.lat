@@ -64,7 +64,7 @@ test('menu admin: setiap grup berikon, dan grup Pembaca yang dilipat tetap memba
   // Lipatan grup tersimpan sebagai preferensi pengguna, jadi dicoba dengan editor baru (spec lain memakai admin E2E).
   const email = `editor-menu-${Date.now()}@point.lat`
   const password = 'editor-e2e-rahasia-panjang'
-  await p.request.post('/api/pengguna/login', { data: ADMIN_E2E })
+  await masuk(p.request, ADMIN_E2E)
   expect((await p.request.post('/api/pengguna', { data: { email, password, nama: 'Editor Menu', peran: 'editor' } })).status()).toBe(201)
   const editor = await bukaAdmin(browser, { email, password })
   await editor.page.goto('/admin')
@@ -103,7 +103,7 @@ test('kartu paket konten awal: tombol impor menanyakan status sampai selesai (ja
 test('beranda admin untuk editor: bagian konten saja, tanpa data Google, kode sematan, dan pelanggan newsletter', async ({ browser, page: p }) => {
   const email = `editor-${Date.now()}@point.lat`
   const password = 'editor-e2e-rahasia-panjang'
-  await p.request.post('/api/pengguna/login', { data: ADMIN_E2E })
+  await masuk(p.request, ADMIN_E2E)
   expect((await p.request.post('/api/pengguna', { data: { email, password, nama: 'Editor Redaksi', peran: 'editor' } })).status()).toBe(201)
   const { page, tutup } = await bukaAdmin(browser, { email, password })
   await page.goto('/admin')

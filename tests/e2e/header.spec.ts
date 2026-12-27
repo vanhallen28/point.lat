@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 
 import { HEADER_KEAMANAN } from '@/lib/header-keamanan'
 
-import { cegatCloudinary, cegatIklan } from './bantu'
+import { cegatCloudinary, cegatIklan, masuk } from './bantu'
 import { ADMIN_E2E, SLUG, SLUG_SUB, TOOLS_CONTOH } from './data'
 
 /** Setiap header keamanan ada dengan nilai yang sama, dan teknologi situs tidak diumumkan (`X-Powered-By`). */
@@ -54,7 +54,7 @@ test('CSP tidak menahan apa pun: artikel dengan banner, iklan setelah Izinkan se
   await akhir.scrollIntoViewIfNeeded()
   await expect(akhir.locator('ins.adsbygoogle')).toHaveAttribute('data-ad-status', 'filled')
 
-  await page.request.post('/api/pengguna/login', { data: ADMIN_E2E })
+  await masuk(page.request, ADMIN_E2E)
   await page.goto('/admin/collections/artikel')
   await expect(page.locator('.nav')).toHaveClass(/nav--nav-hydrated/)
   await expect(page.getByRole('link', { name: 'Buat Artikel baru' })).toBeVisible()

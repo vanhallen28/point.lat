@@ -5,16 +5,24 @@ import { expect, type APIRequestContext, type Page } from '@playwright/test'
  * Masuk lewat API dan memastikan sesinya tersimpan. Payload menyimpan sesi di baris pengguna dengan baca lalu tulis
  * (`addSessionToUser`), jadi dua login akun yang sama dari worker berbeda pada saat bersamaan bisa saling menimpa dan
  * salah satu sesi hilang: halaman admin lalu menampilkan form masuk (E2E v1.7.0 dengan dua worker). Sesi dicek
- * setelah jeda yang lebih lama dari satu login, lalu login diulang bila hilang.
+ * setelah jeda yang lebih lama dari satu login, lalu login diulang bila hilang. Semua login E2E lewat fungsi ini (tes lain
+ * yang login biasa bisa kehilangan sesinya karena login worker lain). Mengembalikan token untuk header `Authorization`.
  */
-export async function masuk(request: APIRequestContext, akun: { email: string; password: string }): Promise<void> {
+export async function tokenMasuk(request: APIRequestContext, akun: { email: string; password: string }): Promise<string> {
   for (let percobaan = 0; percobaan < 5; percobaan++) {
-    expect((await request.post('/api/pengguna/login', { data: akun })).ok(), 'login E2E').toBe(true)
+    const jawaban = await request.post('/api/pengguna/login', { data: akun })
+    expect(jawaban.ok(), 'login E2E').toBe(true)
+    const { token } = (await jawaban.json()) as { token: string }
     await new Promise((selesai) => setTimeout(selesai, 500))
-    const saya = (await (await request.get('/api/pengguna/me')).json()) as { user?: unknown }
-    if (saya.user) return
+    const saya = (await (await request.get('/api/pengguna/me', { headers: { Authorization: `JWT ${token}` } })).json()) as { user?: unknown }
+    if (saya.user) return token
   }
   throw new Error(`Sesi ${akun.email} hilang lima kali berturut-turut.`)
+}
+
+/** Seperti `tokenMasuk`, untuk tes yang memakai cookie login di `request` (juga `page.request`). */
+export async function masuk(request: APIRequestContext, akun: { email: string; password: string }): Promise<void> {
+  await tokenMasuk(request, akun)
 }
 
 /** Aturan axe untuk WCAG 2.2 AA (spesifikasi §14). */

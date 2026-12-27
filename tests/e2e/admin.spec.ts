@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { cegatCloudinary, periksaAxe } from './bantu'
+import { cegatCloudinary, masuk, periksaAxe } from './bantu'
 import { ADMIN_E2E, SLUG } from './data'
 
 /**
@@ -18,7 +18,7 @@ test('admin berbahasa Indonesia walau browser meminta bahasa Inggris: menu, daft
     const url = new URL(r.url())
     if (url.hostname !== 'localhost' && url.protocol !== 'data:' && url.hostname !== 'res.cloudinary.com') luar.push(r.url())
   })
-  await page.request.post('/api/pengguna/login', { data: ADMIN_E2E })
+  await masuk(page.request, ADMIN_E2E)
 
   await page.goto('/admin/collections/artikel')
   await expect(page.locator('html')).toHaveAttribute('lang', 'id')
@@ -51,7 +51,7 @@ for (const tema of ['light', 'dark'] as const) {
     await konteks.addCookies([{ name: 'payload-theme', value: tema, domain: 'localhost', path: '/' }])
     const page = await konteks.newPage()
     await cegatCloudinary(page)
-    await page.request.post('/api/pengguna/login', { data: ADMIN_E2E })
+    await masuk(page.request, ADMIN_E2E)
     const { docs } = await (await page.request.get(`/api/artikel?where[slug][equals]=${SLUG.panduan}&depth=0`)).json()
     for (const path of [`/admin/collections/artikel/${docs[0].id}`, '/admin/globals/asisten-ai', '/admin/globals/pengaturan-seo']) {
       await page.goto(path)

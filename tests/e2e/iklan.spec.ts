@@ -48,7 +48,7 @@ test.beforeEach(async ({ page }) => {
 })
 
 test('admin global Iklan: petunjuk terbaca dan pratinjau ads.txt mengikuti isian sebelum disimpan', async ({ page }) => {
-  await page.request.post('/api/pengguna/login', { data: ADMIN_E2E })
+  await masuk(page.request, ADMIN_E2E)
   await page.goto('/admin/globals/iklan')
   // Sejak v1.7.0 pengaturan AdSense ada di bagian Google AdSense panel Iklan & Ads.
   await page.getByRole('button', { name: 'Google AdSense', exact: true }).click()
@@ -79,7 +79,7 @@ test('/ads.txt dari global Iklan: baris AdSense dan baris tambahan sebagai teks 
   expect(jawaban.headers()['content-type']).toBe('text/plain; charset=utf-8')
   expect(await jawaban.text()).toBe(`google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0\n${ADS_TXT_E2E}\n`)
 
-  await request.post('/api/pengguna/login', { data: ADMIN_E2E })
+  await masuk(request, ADMIN_E2E)
   try {
     expect((await request.post('/api/globals/iklan', { data: { adsTxtTambahan: `${ADS_TXT_E2E}\ncontact=redaksi@point.lat` } })).status()).toBe(200)
     expect(await (await request.get('/ads.txt')).text()).toContain('\ncontact=redaksi@point.lat\n')

@@ -1,10 +1,10 @@
 import { expect, test, type APIRequestContext } from '@playwright/test'
 
-import { periksaAxe } from './bantu'
+import { periksaAxe, tokenMasuk } from './bantu'
 import { ADMIN_E2E, isi, JUDUL_PANDUAN, KUNCI_INDEXNOW, p } from './data'
 
 async function masuk(request: APIRequestContext): Promise<Record<string, string>> {
-  const { token } = await (await request.post('/api/pengguna/login', { data: ADMIN_E2E })).json()
+  const token = await tokenMasuk(request, ADMIN_E2E)
   return { Authorization: `JWT ${token}` }
 }
 
@@ -23,7 +23,7 @@ test('file kunci IndexNow di /{kunci}.txt berisi kunci dari pengaturan SEO; kunc
 })
 
 test('admin: status pemasangan, peringatan Indexing API, dan kolom status indeks di daftar artikel', async ({ page }) => {
-  await page.request.post('/api/pengguna/login', { data: ADMIN_E2E })
+  await tokenMasuk(page.request, ADMIN_E2E)
   await page.goto('/admin/globals/pengaturan-seo')
   const pemasangan = page.getByRole('region', { name: 'Status pemasangan Mesin Indexing' })
   await expect(pemasangan).toContainText('Palsu: tidak ada yang dikirim ke luar.')

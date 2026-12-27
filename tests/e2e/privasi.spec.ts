@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 
+import { masuk } from './bantu'
 import { ADMIN_E2E, SLUG, SLUG_HALAMAN } from './data'
 
 /*
@@ -10,7 +11,7 @@ import { ADMIN_E2E, SLUG, SLUG_HALAMAN } from './data'
  */
 
 test('Kebijakan Privasi ditarik dari terbit: banner, skrip awal, dan slot iklan berhenti tampil; terbit lagi, banner kembali', async ({ page, request }) => {
-  await request.post('/api/pengguna/login', { data: ADMIN_E2E })
+  await masuk(request, ADMIN_E2E)
   const { docs } = await (await request.get(`/api/halaman?where[slug][equals]=${SLUG_HALAMAN.kebijakanPrivasi}&depth=0`)).json()
   const banner = page.getByRole('region', { name: 'Cookie dan iklan' })
   try {

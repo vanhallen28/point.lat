@@ -2,13 +2,13 @@ import { expect, test } from '@playwright/test'
 
 import { teksTanggal } from '@/modules/pantau/format'
 
-import { periksaAxe, periksaTanpaGeserHorizontal } from './bantu'
+import { masuk, periksaAxe, periksaTanpaGeserHorizontal } from './bantu'
 import { ADMIN_E2E, AKHIR_CONTOH, HARI_CONTOH, KLIK_CONTOH, UKURAN_LAYAR } from './data'
 
 test('log 404: "Buat redirect" membuka form redirect dengan path terisi; setelah disimpan menjadi "Lihat redirect" dan path itu dialihkan', async ({ page }) => {
   const path = `/jalan-lama-${Date.now()}`
   expect((await page.request.post('/api/log-404/catat', { data: { path } })).status()).toBe(204)
-  await page.request.post('/api/pengguna/login', { data: ADMIN_E2E })
+  await masuk(page.request, ADMIN_E2E)
   const daftar = `/admin/collections/log-404?where[path][equals]=${encodeURIComponent(path)}`
 
   await page.goto(daftar)
@@ -33,7 +33,7 @@ test('dashboard SEO hanya untuk yang masuk: tanpa login diarahkan ke halaman mas
 })
 
 test('dashboard SEO dari menu admin: performa Google, halaman teratas, status indeks, log, tautan rusak, halaman yatim, dan 404 teratas', async ({ page }) => {
-  await page.request.post('/api/pengguna/login', { data: ADMIN_E2E })
+  await masuk(page.request, ADMIN_E2E)
   // Cron sebagai admin: pindai tautan harian berjalan bila belum (sinkron Search Console sudah tercatat di siapkan.ts).
   expect((await page.request.get('/api/jobs/run')).status()).toBe(200)
   await page.goto('/admin')
@@ -71,7 +71,7 @@ test('dashboard SEO dari menu admin: performa Google, halaman teratas, status in
 for (const lebar of [1440, 1920]) {
   test(`dashboard SEO ${lebar}px: kartu berpasangan mengisi lebar penuh`, async ({ page }) => {
     await page.setViewportSize({ width: lebar, height: 900 })
-    await page.request.post('/api/pengguna/login', { data: ADMIN_E2E })
+    await masuk(page.request, ADMIN_E2E)
     await page.goto('/admin/seo')
     const kotak = async (nama: string) => (await page.getByRole('region', { name: nama }).boundingBox())!
     const google = await kotak('Performa di Google')
@@ -88,7 +88,7 @@ for (const lebar of [1440, 1920]) {
 for (const { lebar, tinggi } of UKURAN_LAYAR) {
   test(`dashboard SEO ${lebar}px tanpa geser horizontal`, async ({ page }) => {
     await page.setViewportSize({ width: lebar, height: tinggi })
-    await page.request.post('/api/pengguna/login', { data: ADMIN_E2E })
+    await masuk(page.request, ADMIN_E2E)
     await page.goto('/admin/seo')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dashboard SEO')
     await periksaTanpaGeserHorizontal(page)

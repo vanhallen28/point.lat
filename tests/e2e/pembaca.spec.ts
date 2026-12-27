@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { cegatCloudinary, periksaAxe } from './bantu'
+import { cegatCloudinary, masuk, periksaAxe } from './bantu'
 import { ADMIN_E2E, SLUG, SLUG_HALAMAN } from './data'
 
 const KONTAK = `/${SLUG_HALAMAN.kontak}`
@@ -20,7 +20,7 @@ test('form kontak dengan JavaScript: terkirim, diumumkan, dan masuk ke Pesan mas
   await expect(form.getByRole('status')).toHaveText('Pesanmu sudah kami terima. Terima kasih.')
   await expect(form.getByLabel('Nama', { exact: true })).toHaveValue('')
 
-  await page.request.post('/api/pengguna/login', { data: ADMIN_E2E })
+  await masuk(page.request, ADMIN_E2E)
   await page.goto(`/admin/collections/pesan-masuk?where[nama][equals]=${encodeURIComponent(nama)}`)
   await expect(page.getByRole('link', { name: nama })).toBeVisible()
   await expect(page.locator('#nav-pesan-masuk')).toBeVisible()
