@@ -18,6 +18,17 @@ export const BlokMozaikPilihan: Block = {
   fields: [
     { name: 'judul', type: 'text' },
     {
+      // Artikel hero (spesifikasi §29): kartu paling besar di bawah judul beranda, bisa diganti dari Pratinjau langsung.
+      name: 'artikelUtama',
+      type: 'relationship',
+      relationTo: 'artikel',
+      label: 'Artikel hero',
+      admin: {
+        description:
+          'Kartu paling besar di bawah judul beranda. Kosong: artikel pertama di daftar Artikel. Bisa juga diganti dari Pratinjau langsung dengan mengeklik kartunya.',
+      },
+    },
+    {
       name: 'artikel',
       type: 'relationship',
       relationTo: 'artikel',
@@ -25,7 +36,7 @@ export const BlokMozaikPilihan: Block = {
       required: true,
       minRows: 1,
       maxRows: 5,
-      admin: { description: 'Urutan pertama tampil paling besar.' },
+      admin: { description: 'Kartu lain di mozaik. Bila Artikel hero kosong, urutan pertama tampil paling besar. Bersama Artikel hero, paling banyak 5 kartu tampil.' },
     },
     {
       name: 'tampilkanTools',

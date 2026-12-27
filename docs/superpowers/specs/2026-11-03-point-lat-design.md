@@ -22,6 +22,7 @@
 | 2026-11-10 | v1.6.0 | Otomasi artikel: AI mengusulkan topik, pemilik menyetujui, AI menulis draf lengkap dengan kartu sampul, pemilik mereview, lalu draf terbit sendiri di slot jadwal pilihan pemilik dan dikabarkan ke mesin pencari. Cron Vercel menjadi enam jadwal terbit dan lima jadwal otomasi sehari (§27, permintaan pemilik) |
 | 2026-12-27 | v1.7.0 | Panel Iklan & Ads seperti contoh pemilik: saklar utama, pixel dan tag Google (Analytics, Tag Manager, Ads), Meta, TikTok, dan platform lain cukup dengan ID, Kode khusus (pengganti Kode sematan), event konversi, verifikasi domain, teks banner persetujuan, Google AdSense, banner sponsor, dan halaman Laporan tayangan, klik, dan konversi yang dihitung situs sendiri (§28, permintaan pemilik) |
 | 2026-12-27 | v1.8.0 | Kalkulator Gaji PNS (`gaji-pns`) sebagai tools ketujuh, terbit lewat migrasi, dan rumus dimuat per kalkulator di browser (permintaan pemilik). Pratinjau langsung yang semula direncanakan untuk v1.8.0 pindah ke versi berikutnya |
+| 2026-12-27 | v1.10.0 | Artikel hero beranda bisa diatur: field Artikel hero di blok Mozaik pilihan redaksi memilih kartu paling besar di bawah judul beranda, dan di Pratinjau langsung Beranda kartu itu bisa diklik untuk memilih artikel terbit lain yang langsung tampil di situs (§29, permintaan pemilik) |
 | 2026-12-27 | v1.9.0 | Pratinjau langsung di lima global Tampilan (Beranda, Header, Footer, Newsletter, Iklan & Ads): situs tampil di samping form, ketikan di form langsung terlihat, dan teks di pratinjau bisa diklik lalu diketik; Enter menyimpan dan menerbitkan, jadi perubahan langsung tampil di situs (§29, permintaan pemilik) |
 
 ---
@@ -1048,7 +1049,7 @@ Rencana implementasi: `docs/superpowers/plans/2026-12-27-rencana-14-iklan-ads.md
 - Cache `muatIklan` berkunci versi baru (`v1.7`), karena bentuk datanya berubah dan cache data Vercel bertahan antardeploy.
 - Tim Vercel pemilik terbaca berpaket Pro (27 Desember 2026), jadi iklan komersial tidak lagi terhalang Fair Use Hobby; jadwal cron tidak diubah.
 
-## 29. Pratinjau langsung menu Tampilan (v1.9.0)
+## 29. Pratinjau langsung menu Tampilan (v1.9.0, Artikel hero v1.10.0)
 
 Lanjutan permintaan pemilik 27 Desember 2026: "di bagian tampilan disana lengkap dengan tampilan live preview di masing masing halaman nya dan di live preview bisa di rubah langsung isi content nya". Pilihan pemilik: suntingan di pratinjau **langsung tampil** (disimpan dan diterbitkan, tanpa langkah draf). Pemilik menjawab "ya jalankan" setelah v1.7.0. Nomor versinya v1.9.0 karena v1.8.0 sudah dipakai kalkulator Gaji PNS dari sesi Claude lain yang dirilis bersamaan (PR #1).
 
@@ -1071,7 +1072,7 @@ Rencana implementasi: `docs/superpowers/plans/2026-12-27-rencana-15-pratinjau-la
 | Newsletter | judul dan deskripsi |
 | Iklan & Ads | judul dan isi banner persetujuan cookie |
 
-Isian lain (relasi, urutan blok, URL, gambar, saklar) tetap lewat form; pratinjau menampilkannya setelah disimpan.
+Isian lain (relasi, urutan blok, URL, gambar, saklar) tetap lewat form; pratinjau menampilkannya setelah disimpan. Pengecualian sejak v1.10.0: Artikel hero beranda bisa diganti dari pratinjau (subbagian Artikel hero di bawah).
 
 ### Cara kerja
 
@@ -1082,6 +1083,17 @@ Isian lain (relasi, urutan blok, URL, gambar, saklar) tetap lewat form; pratinja
 - **Langsung tampil:** form admin mencari isian lewat id baris, hanya mengubah field teks yang ada di form, lalu menyimpan setelah state form memuat nilai baru. Global berversi draf (Beranda) diterbitkan (`_status: published`), jadi perubahan lain yang belum disimpan di form ikut tersimpan atau terbit. Revalidasi situs berjalan seperti simpan biasa. Hasilnya dikirim balik ("Tersimpan, sudah tampil di situs." atau pesan galat), dan bingkai dirender ulang lewat peristiwa dokumen Payload.
 - Tautan dan form tidak dijalankan di pratinjau. Halaman pratinjau yang dibuka langsung (bukan di bingkai admin) hanya menampilkan, tanpa penyunting.
 - Slug `pratinjau` dicadangkan. URL pratinjau dibangun dari asal permintaan admin (`x-forwarded-host`, `host`), jadi admin di `point-lat.vercel.app` membuka pratinjau di asal yang sama (cookie login dan pesan antarbingkai satu asal).
+
+### Artikel hero (v1.10.0)
+
+Permintaan pemilik 27 Desember 2026: "tambahkan di sana untuk artikel yang akan di jadikan hero dan itu bisa di atur dan di ganti". Ditanya letaknya, pemilik menjawab "tetap sama seperti sebelumnya, namun konten itu bisa di rubah manual di cms admin": tata letak beranda tidak berubah, hanya artikel di kartu paling besar (berita utama mozaik, tepat di bawah judul "INTINYA DULU.") yang bisa dipilih dan diganti.
+
+- **Form:** blok Mozaik pilihan redaksi mendapat field **Artikel hero** (`artikelUtama`, relasi satu artikel, tidak wajib) di atas daftar Artikel. Kosong berarti seperti sebelumnya: artikel pertama di daftar menjadi kartu besar.
+- **Urutan kartu** (`kartuMozaik`): Artikel hero lebih dulu bila terbit, lalu daftar Artikel tanpa artikel yang sama, hanya yang terbit, paling banyak 5 kartu (`MAKS_KARTU_MOZAIK`, tata letak berita utama, dua samping, dua di baris kedua). Artikel hero yang belum terbit atau ditarik dari terbit dilewati, jadi kartu besar kembali ke artikel pertama daftar tanpa celah. Tulisan di mozaik tidak diulang di Baris rubrik, termasuk Artikel hero.
+- **Pratinjau langsung Beranda:** kartu besar bergaris putus-putus dengan label "Ganti artikel hero" (`data-ganti-artikel`, hanya bila susunan dipanggil dengan `sunting: true`). Klik atau Enter membuka dialog **Pilih artikel hero** (`PemilihArtikel`, `<dialog>` bawaan browser): 20 artikel terbit terbaru selain glosarium dari REST Payload dengan cookie login admin, bisa dicari lewat judul, Esc atau Batal menutup. Memilih artikel mengirim `point-sunting` dengan jalur `tataLetak[{id blok}].artikelUtama` dan id artikel; form admin mengisi field itu lalu menyimpan dan menerbitkan Beranda seperti suntingan teks, jadi artikel baru langsung tampil di situs.
+- **Pemeriksaan:** jalur relasi dikenali `FIELD_RELASI_SUNTING` (hanya `artikelUtama`), nilainya harus bilangan bulat positif (`nilaiSuntingSah`), dan form admin hanya mengubah field yang memang ada di form. Artikel yang tidak ada ditolak validasi relasi Payload saat simpan, dan pesan galatnya tampil di bar pratinjau.
+- **Tautan masuk:** Artikel hero dihitung sebagai pilihan editor beranda untuk halaman yatim (`pantau/tautan.ts`).
+- **Migrasi** `20261227_135730_artikel_hero`: kolom `artikel_utama_id` di `beranda_blocks_mozaik_pilihan` dan `_beranda_v_blocks_mozaik_pilihan` (kunci asing ke `artikel`, `ON DELETE SET NULL`, indeks). Aditif, jadi deploy lama tetap melayani selama build. Langkah data migrasi lama `beranda_portal` (Local API dengan skema terbaru) dilewati di database kosong, karena di titik itu kolom baru belum ada; database yang sudah berisi tidak terpengaruh karena migrasi itu sudah berjalan.
 
 ### Batasan
 

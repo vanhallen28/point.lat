@@ -51,7 +51,8 @@ export function MozaikPilihan({ mozaik }: { mozaik: Extract<BagianBeranda, { jen
         </h2>
       )}
       <div className={gaya.baris}>
-        <div className={gaya.utama}>
+        {/* `data-ganti-artikel`: hanya di halaman pratinjau, kartu ini bisa diklik untuk memilih Artikel hero lain (§29). */}
+        <div className={gaya.utama} data-ganti-artikel={mozaik.sunting?.artikelUtama}>
           <KartuArtikel kartu={utama} tingkat={tingkat} ukuran="besar" utama />
         </div>
         {samping.length > 0 && (

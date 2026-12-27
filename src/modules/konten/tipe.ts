@@ -182,8 +182,11 @@ export type BarisRubrik = { pilar: PilarRingkas; artikel: KartuArtikel[] }
 /** Kalkulator terbit dengan pilarnya (warna dan nama) untuk strip kalkulator beranda. */
 export type ItemToolsPilar = ItemTools & { pilar: PilarRingkas }
 
-/** Jalur isian teks yang tampil, per teks (hanya di halaman pratinjau, spesifikasi §29). */
-export type SuntingTeks = Partial<Record<'judul' | 'subjudul' | 'teks', string>>
+/**
+ * Jalur isian yang tampil (hanya di halaman pratinjau, spesifikasi §29): teks (`judul`, `subjudul`, `teks`) dan relasi
+ * Artikel hero mozaik (`artikelUtama`).
+ */
+export type SuntingTeks = Partial<Record<'judul' | 'subjudul' | 'teks' | 'artikelUtama', string>>
 
 /** Bagian beranda siap render, urut sesuai global `beranda`. `id` dari blok Payload. `sunting` hanya di pratinjau. */
 export type BagianBeranda = { sunting?: SuntingTeks } & (

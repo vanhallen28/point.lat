@@ -2320,7 +2320,11 @@ export interface BlokHeroBeranda {
 export interface BlokMozaikPilihan {
   judul?: string | null;
   /**
-   * Urutan pertama tampil paling besar.
+   * Kartu paling besar di bawah judul beranda. Kosong: artikel pertama di daftar Artikel. Bisa juga diganti dari Pratinjau langsung dengan mengeklik kartunya.
+   */
+  artikelUtama?: (number | null) | Artikel;
+  /**
+   * Kartu lain di mozaik. Bila Artikel hero kosong, urutan pertama tampil paling besar. Bersama Artikel hero, paling banyak 5 kartu tampil.
    */
   artikel: (number | Artikel)[];
   /**
@@ -2859,6 +2863,7 @@ export interface BlokHeroBerandaSelect<T extends boolean = true> {
  */
 export interface BlokMozaikPilihanSelect<T extends boolean = true> {
   judul?: T;
+  artikelUtama?: T;
   artikel?: T;
   tampilkanTools?: T;
   id?: T;

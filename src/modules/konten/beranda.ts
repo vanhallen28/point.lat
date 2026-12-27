@@ -75,12 +75,25 @@ export function susunNewsletter(global: Partial<Pick<Newsletter, 'cara' | 'urlFo
   return { ...dasar, cara: 'penyedia', href }
 }
 
-function kartuMozaik(relasi: (number | Artikel)[]): KartuArtikel[] {
-  return relasi
+/** Kartu mozaik paling banyak (berita utama, dua kolom samping, dua di baris kedua; spesifikasi §25). */
+export const MAKS_KARTU_MOZAIK = 5
+
+const idRelasi = (r: number | Artikel | null | undefined) => (r && typeof r === 'object' ? r.id : r)
+
+/**
+ * Artikel mozaik terbit, urut tampil: Artikel hero (spesifikasi §29) lebih dulu bila diisi dan terbit, lalu daftar
+ * Artikel tanpa artikel hero itu, paling banyak `MAKS_KARTU_MOZAIK`. Artikel hero yang belum atau tidak lagi terbit
+ * dilewati, jadi artikel pertama di daftar kembali menjadi kartu besar.
+ */
+function kartuMozaik(blok: Pick<Extract<Blok, { blockType: 'mozaikPilihan' }>, 'artikel' | 'artikelUtama'>): KartuArtikel[] {
+  const utama = blok.artikelUtama ?? null
+  const urutan = utama ? [utama, ...(blok.artikel ?? []).filter((r) => idRelasi(r) !== idRelasi(utama))] : (blok.artikel ?? [])
+  return urutan
     .map((r) => ambil(r))
     .filter((d): d is Artikel => d?._status === 'published')
     .map(kartuArtikel)
     .filter((k): k is KartuArtikel => k !== null)
+    .slice(0, MAKS_KARTU_MOZAIK)
 }
 
 function kartuStrip(relasi: (number | Video)[] | null | undefined): KartuVideo[] {
@@ -131,7 +144,7 @@ export function susunBarisRubrik(
  */
 export function susunBeranda(tataLetak: Blok[], sumber: SumberBeranda, opsi: { sunting?: boolean } = {}): BagianBeranda[] {
   const diMozaik = new Set(
-    tataLetak.flatMap((b) => (b.blockType === 'mozaikPilihan' ? kartuMozaik(b.artikel).map((k) => k.id) : [])),
+    tataLetak.flatMap((b) => (b.blockType === 'mozaikPilihan' ? kartuMozaik(b).map((k) => k.id) : [])),
   )
   const bagian: BagianBeranda[] = []
   let adaHero = false
@@ -153,9 +166,9 @@ export function susunBeranda(tataLetak: Blok[], sumber: SumberBeranda, opsi: { s
         })
         break
       case 'mozaikPilihan': {
-        const artikel = kartuMozaik(blok.artikel)
+        const artikel = kartuMozaik(blok)
         if (artikel.length === 0) break
-        bagian.push({ ...tanda('judul'), jenis: 'mozaik', id, judul: blok.judul?.trim() || null, artikel, tools: blok.tampilkanTools === false ? [] : sumber.tools })
+        bagian.push({ ...tanda('judul', 'artikelUtama'), jenis: 'mozaik', id, judul: blok.judul?.trim() || null, artikel, tools: blok.tampilkanTools === false ? [] : sumber.tools })
         break
       }
       case 'stripVideo': {

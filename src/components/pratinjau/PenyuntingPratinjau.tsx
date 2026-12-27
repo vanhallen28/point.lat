@@ -1,9 +1,11 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 
-import { ATRIBUT_SUNTING, nilaiDariData, PESAN_HASIL_SUNTING, PESAN_SUNTING, rapikanNilaiSunting } from '@/modules/pratinjau/jalur'
+import { ATRIBUT_GANTI_ARTIKEL, ATRIBUT_SUNTING, nilaiDariData, PESAN_HASIL_SUNTING, PESAN_SUNTING, rapikanNilaiSunting } from '@/modules/pratinjau/jalur'
+
+import { PemilihArtikel } from './PemilihArtikel'
 
 type Sedang = { el: HTMLElement; awal: string; jalur: string }
 
@@ -19,26 +21,46 @@ const tanpaLangganan = () => () => {}
  *   menerbitkan, jadi perubahan langsung tampil di situs;
  * - ketikan di form admin langsung mengganti teks yang sama di sini (data Live Preview Payload), tanpa menunggu simpan;
  * - setelah dokumen tersimpan (peristiwa dokumen Payload) halaman dirender ulang dari database;
+ * - kartu Artikel hero (`data-ganti-artikel`) membuka dialog pilih artikel; pilihan dikirim sebagai id artikel ke field
+ *   relasinya dan langsung terbit;
  * - tautan dan form tidak dijalankan, supaya pratinjau tidak berpindah halaman atau mengirim data.
  */
 export function PenyuntingPratinjau({ judul, catatan }: { judul: string; catatan: string[] }) {
   const router = useRouter()
   const diAdmin = useSyncExternalStore(tanpaLangganan, diBingkaiAdmin, () => false)
   const [status, setStatus] = useState('')
+  const [gantiArtikel, setGantiArtikel] = useState<string | null>(null)
   const sedang = useRef<Sedang | null>(null)
+
+  const kirim = useCallback((pesan: Record<string, unknown>) => window.parent.postMessage(pesan, window.location.origin), [])
+
+  const pilihArtikel = useCallback(
+    (artikel: { id: number; judul: string }) => {
+      const jalur = gantiArtikel
+      setGantiArtikel(null)
+      if (!jalur) return
+      document.querySelector(`[${ATRIBUT_GANTI_ARTIKEL}="${CSS.escape(jalur)}"]`)?.setAttribute('data-menyimpan', '')
+      setStatus(`Menyimpan artikel hero: ${artikel.judul}...`)
+      kirim({ type: PESAN_SUNTING, jalur, nilai: artikel.id })
+    },
+    [gantiArtikel, kirim],
+  )
 
   useEffect(() => {
     if (!diAdmin) return
     const induk = window.parent
     const akar = document.documentElement
     akar.setAttribute('data-sunting-aktif', '')
-    const kirim = (pesan: Record<string, unknown>) => induk.postMessage(pesan, window.location.origin)
 
     // Semua teks yang bisa disunting dapat difokus dengan Tab; diulang setelah halaman dirender ulang.
     const tandai = () => {
       for (const el of document.querySelectorAll<HTMLElement>(`[${ATRIBUT_SUNTING}]`)) {
         if (!el.hasAttribute('tabindex')) el.tabIndex = 0
         if (!el.title) el.title = 'Klik untuk mengubah teks ini'
+      }
+      for (const el of document.querySelectorAll<HTMLElement>(`[${ATRIBUT_GANTI_ARTIKEL}]`)) {
+        if (!el.hasAttribute('tabindex')) el.tabIndex = 0
+        if (!el.title) el.title = 'Klik untuk mengganti artikel hero'
       }
     }
     tandai()
@@ -87,6 +109,15 @@ export function PenyuntingPratinjau({ judul, catatan }: { judul: string; catatan
 
     const klik = (e: MouseEvent) => {
       const target = e.target instanceof Element ? e.target : null
+      if (target?.closest('[data-pratinjau-ui]')) return
+      const kartu = target?.closest<HTMLElement>(`[${ATRIBUT_GANTI_ARTIKEL}]`)
+      if (kartu) {
+        e.preventDefault()
+        e.stopPropagation()
+        selesai(true)
+        setGantiArtikel(kartu.getAttribute(ATRIBUT_GANTI_ARTIKEL))
+        return
+      }
       const el = target?.closest<HTMLElement>(`[${ATRIBUT_SUNTING}]`)
       if (el) {
         e.preventDefault()
@@ -120,6 +151,12 @@ export function PenyuntingPratinjau({ judul, catatan }: { judul: string; catatan
       if (el && e.key === 'Enter') {
         e.preventDefault()
         mulai(el)
+        return
+      }
+      const kartu = e.target instanceof HTMLElement && e.target.hasAttribute(ATRIBUT_GANTI_ARTIKEL) ? e.target : null
+      if (kartu && e.key === 'Enter') {
+        e.preventDefault()
+        setGantiArtikel(kartu.getAttribute(ATRIBUT_GANTI_ARTIKEL))
       }
     }
 
@@ -128,6 +165,7 @@ export function PenyuntingPratinjau({ judul, catatan }: { judul: string; catatan
     }
 
     const kirimForm = (e: SubmitEvent) => {
+      if (e.target instanceof Element && e.target.closest('[data-pratinjau-ui]')) return
       e.preventDefault()
       e.stopPropagation()
       setStatus('Form tidak dikirim di pratinjau.')
@@ -177,14 +215,14 @@ export function PenyuntingPratinjau({ judul, catatan }: { judul: string; catatan
       window.removeEventListener('message', terima)
       akar.removeAttribute('data-sunting-aktif')
     }
-  }, [diAdmin, router])
+  }, [diAdmin, kirim, router])
 
   return (
     <div className="pratinjau-bar" role="region" aria-label="Bar pratinjau">
       <p className="pratinjau-bar-judul">
         Pratinjau {judul}
         {diAdmin
-          ? '. Klik teks bergaris putus-putus untuk mengubahnya, Enter untuk menyimpan, Esc untuk batal. Perubahan langsung tampil di situs.'
+          ? '. Klik teks bergaris putus-putus untuk mengubahnya, Enter untuk menyimpan, Esc untuk batal. Klik kartu artikel hero untuk menggantinya. Perubahan langsung tampil di situs.'
           : '. Untuk mengubah teks, buka halaman ini dari admin: menu Tampilan, lalu Pratinjau langsung.'}
       </p>
       {catatan.map((c) => (
@@ -195,6 +233,7 @@ export function PenyuntingPratinjau({ judul, catatan }: { judul: string; catatan
       <p role="status" className="pratinjau-bar-status">
         {status}
       </p>
+      {diAdmin && <PemilihArtikel terbuka={gantiArtikel !== null} onTutup={() => setGantiArtikel(null)} onPilih={pilihArtikel} />}
     </div>
   )
 }

@@ -97,7 +97,7 @@ export function tautanDokumen(koleksi: KoleksiSumber, doc: Dok, urlSitus: string
       return [...url(doc.tautan), ...url(doc.sosial), ...href(doc.saluranWhatsApp, urlSitus)]
     case 'beranda':
       return daftar(doc.tataLetak).flatMap((blok): Tujuan[] => {
-        if (blok.blockType === 'mozaikPilihan') return relasi('artikel', blok.artikel)
+        if (blok.blockType === 'mozaikPilihan') return relasi('artikel', [blok.artikelUtama, ...(Array.isArray(blok.artikel) ? blok.artikel : [])])
         if (blok.blockType === 'stripVideo') return relasi('video', blok.video)
         return []
       })

@@ -7,6 +7,7 @@ import * as migration_20261110_153140_otomasi_artikel from './20261110_153140_ot
 import * as migration_20261227_083824_iklan_ads from './20261227_083824_iklan_ads';
 import * as migration_20261227_093925_gaji_pns from './20261227_093925_gaji_pns';
 import * as migration_20261227_094032_gaji_pns_isi from './20261227_094032_gaji_pns_isi';
+import * as migration_20261227_135730_artikel_hero from './20261227_135730_artikel_hero';
 
 export const migrations = [
   {
@@ -52,6 +53,11 @@ export const migrations = [
   {
     up: migration_20261227_094032_gaji_pns_isi.up,
     down: migration_20261227_094032_gaji_pns_isi.down,
-    name: '20261227_094032_gaji_pns_isi'
+    name: '20261227_094032_gaji_pns_isi',
+  },
+  {
+    up: migration_20261227_135730_artikel_hero.up,
+    down: migration_20261227_135730_artikel_hero.down,
+    name: '20261227_135730_artikel_hero'
   },
 ];

@@ -4,9 +4,9 @@ import { susunBeranda, type SumberBeranda } from '@/modules/konten/beranda'
 import { susunFooter, susunHeader } from '@/modules/konten/tampilan'
 import type { KartuArtikel } from '@/modules/konten/tipe'
 import { asalPermintaan, bagianPratinjau, pratinjauLangsung, urlPratinjau } from '@/modules/pratinjau/config'
-import { jalurBaris, jalurForm, nilaiDariData, rapikanNilaiSunting, uraiJalur } from '@/modules/pratinjau/jalur'
+import { jalurBaris, jalurForm, nilaiDariData, nilaiSuntingSah, rapikanNilaiSunting, uraiJalur } from '@/modules/pratinjau/jalur'
 import { RESERVED_SLUGS } from '@/lib/slug'
-import type { Beranda, Pilar } from '@/payload-types'
+import type { Artikel, Beranda, Pilar } from '@/payload-types'
 
 type Blok = NonNullable<Beranda['tataLetak']>[number]
 
@@ -45,6 +45,15 @@ describe('jalur sunting', () => {
     expect(nilaiDariData('teksHakCipta', data)).toBe('© point.')
     expect(nilaiDariData('tataLetak[ccc].judul', data)).toBeUndefined()
     expect(nilaiDariData('tombolTools.label.x', data)).toBeUndefined()
+  })
+
+  it('nilai sunting: teks untuk field teks, id artikel untuk Artikel hero', () => {
+    expect(nilaiSuntingSah('tataLetak[m].judul', '  Pilihan redaksi ')).toBe('Pilihan redaksi')
+    expect(nilaiSuntingSah('tataLetak[m].judul', 12)).toBeNull()
+    expect(nilaiSuntingSah('tataLetak[m].judul', '   ')).toBeNull()
+    expect(nilaiSuntingSah('tataLetak[m].artikelUtama', 12)).toBe(12)
+    for (const salah of ['12', 0, -3, 1.5, null]) expect(nilaiSuntingSah('tataLetak[m].artikelUtama', salah), String(salah)).toBeNull()
+    expect(nilaiSuntingSah('jalur salah', 'x')).toBeNull()
   })
 
   it('merapikan ketikan menjadi satu baris', () => {
@@ -86,6 +95,11 @@ describe('opsi sunting di susunan tampilan', () => {
   }
   const tataLetak = [
     { blockType: 'heroBeranda', id: 'h', judul: 'Intinya dulu.', subjudul: 'Uang dan karier.' },
+    {
+      blockType: 'mozaikPilihan',
+      id: 'm',
+      artikel: [{ id: 5, judul: 'A 5', slug: 'a-5', tipe: 'panduan', pilar, _status: 'published', ...waktu } as Artikel],
+    },
     { blockType: 'palingDibaca', id: 'p', judul: 'Paling dicari pekan ini', jumlah: 2 },
     { blockType: 'stripTools', id: 't', judul: 'Hitung sendiri', teks: 'Gratis.' },
     { blockType: 'newsletterBlok', id: 'n', judul: null, teks: null },
@@ -101,12 +115,13 @@ describe('opsi sunting di susunan tampilan', () => {
     const bagian = susunBeranda(tataLetak, sumber, { sunting: true })
     expect(bagian.map((b) => [b.jenis, b.sunting])).toEqual([
       ['hero', { judul: 'tataLetak[h].judul', subjudul: 'tataLetak[h].subjudul' }],
+      ['mozaik', { judul: 'tataLetak[m].judul', artikelUtama: 'tataLetak[m].artikelUtama' }],
       ['terbaru', undefined],
       ['tools', { judul: 'tataLetak[t].judul', teks: 'tataLetak[t].teks' }],
       ['newsletter', { judul: 'tataLetak[n].judul', teks: 'tataLetak[n].teks' }],
     ])
     const populer = susunBeranda(tataLetak, { ...sumber, populer: [1, 2].map(kartu) }, { sunting: true })
-    expect(populer[1].sunting).toEqual({ judul: 'tataLetak[p].judul' })
+    expect(populer[2].sunting).toEqual({ judul: 'tataLetak[p].judul' })
   })
 
   it('header dan footer: label menu, tombol Tools, tautan Tentang, dan hak cipta', () => {

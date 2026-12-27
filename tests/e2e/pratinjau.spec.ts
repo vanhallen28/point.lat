@@ -1,7 +1,7 @@
 import { expect, test, type Browser } from '@playwright/test'
 
 import { cegatCloudinary, masuk, periksaAxe, periksaTanpaGeserHorizontal } from './bantu'
-import { ADMIN_E2E } from './data'
+import { ADMIN_E2E, JUDUL_PANDUAN } from './data'
 
 /**
  * Pratinjau langsung menu Tampilan (spesifikasi §29). Yang disunting hanya teks hak cipta footer, yang tidak diperiksa
@@ -92,4 +92,45 @@ test('pratinjau langsung Footer: ketikan di form langsung tampil, sunting di pra
     await page.request.post('/api/globals/footer', { data: { teksHakCipta: asli } })
     await tutup()
   }
+})
+
+test('pratinjau Beranda: kartu artikel hero membuka pemilih artikel, pilihan mengisi Artikel hero di form lalu disimpan', async ({ browser }) => {
+  const { page, tutup } = await bukaAdmin(browser)
+  // Simpan global Beranda dicegat (dibatalkan), supaya beranda database E2E yang dibaca spec lain tidak berubah.
+  let simpan = 0
+  await page.route(/\/api\/globals\/beranda(\?|$)/, (route) => {
+    if (route.request().method() !== 'POST') return route.continue()
+    simpan++
+    return route.abort()
+  })
+  await page.goto('/admin/globals/beranda')
+  const buka = page.getByRole('button', { name: 'Pratinjau langsung', exact: true })
+  const tutupPratinjau = page.getByRole('button', { name: 'Tutup pratinjau', exact: true })
+  await expect(buka.or(tutupPratinjau)).toBeVisible()
+  if (await buka.isVisible()) await buka.click()
+  const bingkai = page.frameLocator('#live-preview-iframe')
+  const kartu = bingkai.locator('[data-ganti-artikel]')
+  await expect(kartu).toBeVisible()
+  await expect(kartu).toHaveAttribute('data-ganti-artikel', /^tataLetak\[[^\]]+\]\.artikelUtama$/)
+
+  await kartu.click()
+  const dialog = bingkai.getByRole('dialog', { name: 'Pilih artikel hero' })
+  await expect(dialog).toBeVisible()
+  await expect(dialog.getByRole('list', { name: 'Artikel terbit' }).getByRole('button').first()).toBeVisible()
+  await dialog.getByLabel('Cari judul').fill('gaji bersih')
+  await dialog.getByRole('button', { name: new RegExp(JUDUL_PANDUAN) }).click()
+  await expect(dialog).toBeHidden()
+
+  await expect(page.locator('[id^="field-tataLetak__"][id$="__artikelUtama"]')).toContainText(JUDUL_PANDUAN)
+  await expect(bingkai.getByRole('region', { name: 'Bar pratinjau' }).getByRole('status')).toHaveText(/Gagal menyimpan/)
+  expect(simpan).toBe(1)
+
+  // Esc menutup pemilih tanpa memilih.
+  await kartu.click()
+  await expect(dialog).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  expect(simpan).toBe(1)
+  await tutupPratinjau.click()
+  await tutup()
 })

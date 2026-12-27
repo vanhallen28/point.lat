@@ -93,6 +93,16 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
     END IF;
   END $$;`)
 
+  // Database kosong (CI, pemasangan baru dari nol): tidak ada beranda atau artikel yang perlu dipasang atau diperbaiki,
+  // jadi langkah data dilewati seluruhnya. Local API memakai skema terbaru, sedangkan database itu baru sampai di migrasi
+  // ini: sejak v1.10.0 membaca global Beranda gagal karena kolom Artikel hero baru dibuat migrasi `artikel_hero`.
+  const isi = await db.execute(sql`SELECT EXISTS (SELECT 1 FROM "beranda") AS "beranda", EXISTS (SELECT 1 FROM "artikel") AS "artikel"`)
+  const ada = isi.rows[0] as { beranda?: boolean; artikel?: boolean } | undefined
+  if (!ada?.beranda && !ada?.artikel) {
+    payload.logger.info('Migrasi beranda_portal: database kosong, langkah data dilewati.')
+    return
+  }
+
   const { docs: mozaik } = await payload.find({
     collection: 'artikel',
     where: { slug: { in: [...MOZAIK_PAKET] } },

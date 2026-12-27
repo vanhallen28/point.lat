@@ -8,6 +8,17 @@ Setiap pembaruan yang dikirim ke pemilik punya nomor versi `vX.Y.Z`, dipakai di 
 
 Versi yang terpasang di komputer: jalankan `git describe --tags` di folder proyek. Versi yang jalan di Vercel: lihat commit deploy di Deployments, sama dengan commit tag versinya.
 
+## v1.10.0 (27 Desember 2026)
+
+**Artikel hero beranda** bisa kamu atur dan ganti sendiri. Tampilan beranda tetap sama, yang berubah hanya cara memilih artikel di kartu paling besar di bawah judul "INTINYA DULU.".
+
+- **Lewat form:** buka Tampilan, Beranda, blok **Mozaik pilihan redaksi**, lalu pilih artikel di isian baru **Artikel hero**. Simpan dan terbitkan seperti biasa. Bila dikosongkan, kartu besar kembali ke artikel pertama di daftar Artikel seperti sebelumnya.
+- **Lewat Pratinjau langsung:** di pratinjau Beranda, kartu besar bergaris putus-putus dengan label **Ganti artikel hero**. Klik kartunya, cari judul artikel, lalu pilih. Beranda langsung tersimpan dan terbit, jadi artikel baru langsung tampil di situs. **Esc** atau **Batal** menutup tanpa mengubah apa pun.
+- Yang bisa dipilih hanya artikel yang sudah terbit. Bila artikel hero nanti ditarik dari terbit, kartu besar otomatis kembali ke artikel pertama di daftar, tanpa celah kosong.
+- Artikel hero tidak perlu dimasukkan lagi ke daftar Artikel. Bila ada di keduanya, tampilnya tetap sekali. Mozaik tetap paling banyak 5 kartu.
+- **Ada migrasi database** (satu kolom baru untuk Artikel hero). Migrasi berjalan otomatis saat Vercel membangun pembaruan ini, jadi kamu tidak perlu menjalankan SQL apa pun.
+- Tanpa dependensi baru.
+
 ## v1.9.0 (27 Desember 2026)
 
 **Pratinjau langsung** di menu Tampilan: Beranda, Header, Footer, Newsletter, dan Iklan & Ads.

@@ -73,6 +73,21 @@ describe('susunBeranda', () => {
     expect(bagian[2].jenis === 'video' && bagian[2].video.map((v) => v.id)).toEqual([7, 8])
   })
 
+  it('Artikel hero menjadi kartu besar mozaik tanpa duplikat; draf dilewati; paling banyak 5 kartu; mozaik tetap dikecualikan dari tulisan terbaru', () => {
+    const denganHero = { ...blok.mozaik, artikelUtama: artikel(3) }
+    const [, mozaik] = susunBeranda([blok.hero, denganHero], sumber)
+    expect(mozaik.jenis === 'mozaik' && mozaik.artikel.map((k) => k.id)).toEqual([3, 2])
+    const heroBaru = { ...blok.mozaik, artikelUtama: artikel(6) }
+    const [, , terbaru] = susunBeranda([blok.hero, heroBaru, blok.palingDibaca], sumber)
+    expect(terbaru.jenis === 'terbaru' && terbaru.artikel.map((k) => k.id)).toEqual([1, 4])
+    const heroDraf = { ...blok.mozaik, artikelUtama: artikel(9, 'draft') }
+    const [, cadangan] = susunBeranda([blok.hero, heroDraf], sumber)
+    expect(cadangan.jenis === 'mozaik' && cadangan.artikel.map((k) => k.id)).toEqual([2, 3])
+    const penuh = { ...blok.mozaik, artikelUtama: artikel(10), artikel: [11, 12, 13, 14, 15].map((id) => artikel(id)) }
+    const [, lima] = susunBeranda([blok.hero, penuh], sumber)
+    expect(lima.jenis === 'mozaik' && lima.artikel.map((k) => k.id)).toEqual([10, 11, 12, 13, 14])
+  })
+
   it('"Paling dicari" jujur: tulisan terbaru di luar mozaik, berjudul tulisan terbaru; newsletter jadi kolom sampingnya', () => {
     const [, , terbaru] = susunBeranda([blok.hero, blok.mozaik, blok.palingDibaca, blok.newsletter], sumber)
     expect(terbaru).toMatchObject({ jenis: 'terbaru', judul: JUDUL_TERBARU, newsletter })

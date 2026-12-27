@@ -17,6 +17,10 @@ export const PESAN_HASIL_SUNTING = 'point-sunting-hasil'
 export const ATRIBUT_SUNTING = 'data-sunting'
 /** Batas panjang isi satu kiriman sunting (teks terpanjang yang bisa disunting: isi banner persetujuan, 600). */
 export const MAKS_NILAI_SUNTING = 2000
+/** Atribut penanda kartu Artikel hero di halaman pratinjau; nilainya jalur field relasinya. */
+export const ATRIBUT_GANTI_ARTIKEL = 'data-ganti-artikel'
+/** Field relasi yang boleh diganti dari pratinjau (nilainya id dokumen); field lain hanya teks. */
+export const FIELD_RELASI_SUNTING: ReadonlySet<string> = new Set(['artikelUtama'])
 
 export type SegmenJalur = { nama: string; id?: string }
 
@@ -78,6 +82,21 @@ export function nilaiDariData(jalur: unknown, data: unknown): unknown {
     sekarang = sekarang.find((baris) => baris && typeof baris === 'object' && String((baris as { id?: unknown }).id) === s.id)
   }
   return sekarang
+}
+
+/**
+ * Nilai kiriman sunting yang sah untuk jalurnya: id dokumen (bilangan bulat positif) untuk field relasi
+ * (`FIELD_RELASI_SUNTING`), teks tidak kosong paling panjang `MAKS_NILAI_SUNTING` untuk field lain. `null` bila tidak sah.
+ */
+export function nilaiSuntingSah(jalur: unknown, nilai: unknown): string | number | null {
+  const segmen = uraiJalur(jalur)
+  if (!segmen) return null
+  if (FIELD_RELASI_SUNTING.has(segmen[segmen.length - 1].nama)) {
+    return typeof nilai === 'number' && Number.isSafeInteger(nilai) && nilai > 0 ? nilai : null
+  }
+  if (typeof nilai !== 'string') return null
+  const teks = nilai.trim()
+  return teks && teks.length <= MAKS_NILAI_SUNTING ? teks : null
 }
 
 /** Teks hasil ketikan di pratinjau: spasi dirapikan menjadi satu baris, dipotong di batas kiriman. */

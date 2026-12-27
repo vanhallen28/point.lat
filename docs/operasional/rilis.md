@@ -712,6 +712,22 @@ Tanpa migrasi dan tanpa SQL. Setelah deploy Ready:
 - Pesan galat lain: periksa isian bertanda merah di form (misalnya judul banner lebih dari 60 karakter).
 - Pratinjau kosong atau 404: masuk ulang ke admin di alamat yang sama dengan situs (pratinjau memakai login admin).
 
+## R. Artikel hero beranda (v1.10.0)
+
+Ada satu migrasi (`artikel_hero`: kolom Artikel hero di blok Mozaik pilihan redaksi), dipasang otomatis oleh build Vercel. Jangan jalankan SQL-nya sendiri: build akan gagal karena kolomnya sudah ada. Setelah deploy Ready:
+
+1. Buka admin, Tampilan, Beranda. Di blok **Mozaik pilihan redaksi** ada isian **Artikel hero** di atas daftar Artikel. Masih kosong, jadi beranda tampil sama seperti sebelumnya.
+2. **Lewat form:** pilih artikel terbit di Artikel hero, lalu **Publikasikan perubahan**. Kartu paling besar di bawah judul beranda berganti ke artikel itu.
+3. **Lewat Pratinjau langsung:** tekan Pratinjau langsung, klik kartu besar berlabel **Ganti artikel hero**, cari judulnya, lalu pilih. Bar hitam menulis "Tersimpan, sudah tampil di situs." **Esc** atau **Batal** menutup tanpa perubahan.
+4. Mengosongkan Artikel hero (tanda silang di isiannya) lalu menerbitkan mengembalikan kartu besar ke artikel pertama daftar.
+5. Bila artikel hero ditarik dari terbit, kartu besar otomatis kembali ke artikel pertama daftar; isian Artikel hero tetap berisi artikel itu sampai diganti.
+
+Bila ada yang salah:
+
+- Dialog menulis "Daftar artikel tidak bisa dimuat": sesi admin habis; masuk ulang lalu buka pratinjau lagi.
+- Kartu besar tidak berubah setelah dipilih: lihat pesan di bar pratinjau dan isian bertanda merah di form (misalnya daftar Artikel kosong, padahal wajib minimal satu).
+- Build gagal di migrasi `artikel_hero`: lihat log build di Vercel, Deployments. Deploy lama tetap melayani; migrasi diulang otomatis di deploy berikutnya.
+
 ## Verifikasi
 
 - [ ] Deploy Production terakhir **Ready** dan log build memuat `Lingkungan produksi siap: env dan database cocok.`
@@ -783,6 +799,7 @@ Lalu Docker Desktop boleh di-uninstall dari folder Applications. Bila Docker sud
 
 | Tanggal | Oleh | Catatan |
 |---|---|---|
+| 27 Desember 2026 | Sesi Claude (v1.10.0) | Ditambah bagian R: Artikel hero beranda lewat form dan lewat Pratinjau langsung, migrasi `artikel_hero` dipasang build, dan pesan galat. |
 | 27 Desember 2026 | Sesi Claude (v1.9.0) | Ditambah bagian Q: membuka pratinjau langsung, mengubah teks di form atau di pratinjau, Beranda langsung terbit, dan pesan galat. |
 | 27 Desember 2026 | Sesi Claude (v1.7.0) | Ditambah bagian P: cek setelah deploy, memasang pixel, event konversi, banner sponsor, dan saklar utama. Dua baris pemecahan masalah; baris deploy Blocked diberi catatan bahwa semua deploy sampai v1.6.0 Ready. Rilis didorong sesi Claude atas permintaan pemilik. |
 | 10 November 2026 | Sesi Claude (v1.6.0) | Ditambah bagian O: syarat Claude, menyalakan Otomasi artikel, rutinitas review harian, dan pembatalan. Dua baris pemecahan masalah otomasi. |

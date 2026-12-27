@@ -3,11 +3,11 @@
 import { useAllFormFields, useDocumentInfo, useForm, useLivePreviewContext } from '@payloadcms/ui'
 import { useCallback, useEffect, useRef } from 'react'
 
-import { jalurForm, MAKS_NILAI_SUNTING, PESAN_HASIL_SUNTING, PESAN_SUNTING } from '../jalur'
+import { FIELD_RELASI_SUNTING, jalurForm, nilaiSuntingSah, PESAN_HASIL_SUNTING, PESAN_SUNTING, uraiJalur } from '../jalur'
 
 import './pratinjau.scss'
 
-type Tertunda = { path: string; jalur: string; nilai: string; sumber: Window }
+type Tertunda = { path: string; jalur: string; nilai: string | number; sumber: Window }
 
 const balas = (sumber: Window, jalur: string, berhasil: boolean, pesan?: string) =>
   sumber.postMessage({ type: PESAN_HASIL_SUNTING, jalur, berhasil, pesan }, window.location.origin)
@@ -16,7 +16,8 @@ const balas = (sumber: Window, jalur: string, berhasil: boolean, pesan?: string)
  * Tombol Pratinjau langsung di kanan atas global Tampilan (spesifikasi §29) dan penerima sunting dari pratinjau.
  *
  * Pesan `PESAN_SUNTING` dari bingkai pratinjau (satu asal, dari iframe Live Preview dokumen ini) berisi jalur dan isi
- * baru. Isian dicari di state form lewat id baris (`jalurForm`); hanya field teks yang ada di form yang boleh diubah.
+ * baru. Isian dicari di state form lewat id baris (`jalurForm`); hanya field teks yang ada di form, dan field relasi di
+ * `FIELD_RELASI_SUNTING` (Artikel hero, berisi id artikel), yang boleh diubah.
  * Setelah state form memuat nilai baru, form disimpan, dan global berversi draf (Beranda) langsung diterbitkan, jadi
  * perubahan langsung tampil di situs. Perubahan lain yang belum disimpan di form ikut tersimpan. Hasilnya dikirim balik
  * (`PESAN_HASIL_SUNTING`); pratinjau dirender ulang lewat peristiwa dokumen Payload.
@@ -59,16 +60,20 @@ export function PratinjauLangsung() {
       const pesan = e.data as { type?: unknown; jalur?: unknown; nilai?: unknown } | null
       if (!pesan || pesan.type !== PESAN_SUNTING) return
       const jalur = typeof pesan.jalur === 'string' ? pesan.jalur : ''
-      const nilai = typeof pesan.nilai === 'string' ? pesan.nilai.trim() : ''
       const semua = fieldsTerakhir.current
       const path = jalurForm(jalur, (p) => semua[p]?.value)
       const lama = path ? semua[path] : undefined
-      if (!path || !lama || (lama.value !== undefined && lama.value !== null && typeof lama.value !== 'string')) {
+      // Field teks berisi teks; field relasi (Artikel hero) berisi id dokumen. Jenis nilai lama harus cocok.
+      const segmen = uraiJalur(jalur)
+      const relasi = Boolean(segmen && FIELD_RELASI_SUNTING.has(segmen[segmen.length - 1].nama))
+      const jenisCocok = lama && (lama.value === undefined || lama.value === null || typeof lama.value === (relasi ? 'number' : 'string'))
+      if (!path || !lama || !jenisCocok) {
         balas(bingkai, jalur, false, 'Isian ini tidak ditemukan di form. Ubah lewat form di kiri.')
         return
       }
-      if (!nilai || nilai.length > MAKS_NILAI_SUNTING) {
-        balas(bingkai, jalur, false, 'Teks kosong atau terlalu panjang.')
+      const nilai = nilaiSuntingSah(jalur, pesan.nilai)
+      if (nilai === null) {
+        balas(bingkai, jalur, false, relasi ? 'Artikel tidak dikenali.' : 'Teks kosong atau terlalu panjang.')
         return
       }
       if (tertunda.current) {
