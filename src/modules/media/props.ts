@@ -1,3 +1,4 @@
+import { transformasiEdit, type EditGambar } from './edit'
 import { bangunUrl, dimensiPreset, type JenisMedia, type PresetGambar } from './url'
 
 export type MediaUntukGambar = {
@@ -18,13 +19,15 @@ export type PropsGambar = { src: string; width: number; height: number; alt: str
 export function propsGambar(
   media: MediaUntukGambar | null | undefined,
   preset: PresetGambar,
-  opsi: { cloudName: string; lebar?: number },
+  opsi: { cloudName: string; lebar?: number; edit?: EditGambar | null },
 ): PropsGambar | null {
   if (!media?.publicId || !media.width || !media.height) return null
   const video = media.jenis === 'video'
+  // Putar dan potong per pemakaian (blok Gambar) hanya untuk gambar; ukuran hasilnya menjadi dasar preset dan lebar.
+  const edit = video ? null : transformasiEdit(opsi.edit, { width: media.width, height: media.height })
   const src = video
     ? bangunUrl(opsi.cloudName, media.publicId, 'poster', { lebar: opsi.lebar })
-    : bangunUrl(opsi.cloudName, media.publicId, preset, { lebar: opsi.lebar })
-  const ukuran = dimensiPreset(video ? 'asli' : preset, { width: media.width, height: media.height }, opsi)
+    : bangunUrl(opsi.cloudName, media.publicId, preset, { lebar: opsi.lebar, awal: edit?.segmen })
+  const ukuran = dimensiPreset(video ? 'asli' : preset, edit?.ukuran ?? { width: media.width, height: media.height }, opsi)
   return { src, ...ukuran, alt: media.alt ?? '' }
 }

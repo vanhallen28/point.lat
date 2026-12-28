@@ -3,16 +3,28 @@
  * Tidak bergantung pada paket Lexical supaya bisa dipakai di komponen admin tanpa menambah bundel.
  *
  * Node yang dikenali: `heading` (`tag` h1-h6), `link`/`autolink` (`fields.linkType` custom/internal,
- * `fields.url`, `fields.doc`), `upload` (`relationTo`, `value` berupa ID atau dokumen media),
- * `text`, `linebreak`, `tab`. Node lain (paragraf, list, quote, blok) ditelusuri anaknya.
+ * `fields.url`, `fields.doc`), `upload` (`relationTo`, `value` berupa ID atau dokumen media), `block` dengan
+ * `fields.blockType` `gambar` (blok Gambar §30: `fields.gambar` ID atau dokumen media, `fields.alt` menimpa alt media),
+ * `text`, `linebreak`, `tab`. Node lain (paragraf, list, quote, blok lain) ditelusuri anaknya.
  */
+
+import { transformasiEdit, type EditGambar } from '@/modules/media/edit'
 
 type NodeLexical = {
   type?: string
   text?: string
   tag?: string
   children?: NodeLexical[]
-  fields?: { linkType?: string; url?: string; doc?: { relationTo?: string; value?: unknown } | null }
+  fields?: {
+    linkType?: string
+    url?: string
+    doc?: { relationTo?: string; value?: unknown } | null
+    blockType?: string
+    gambar?: unknown
+    alt?: string | null
+    putar?: EditGambar['putar']
+    potong?: EditGambar['potong']
+  }
   relationTo?: string
   value?: unknown
 }
@@ -117,10 +129,29 @@ export function tautanIsi(isi: IsiDokumen, urlSitus: string): TautanIsi[] {
   return hasil
 }
 
-/** Gambar di isi. Node yang baru berisi ID (belum di-populate) hanya mengembalikan `id`. */
+const blokGambar = (node: NodeLexical) => node.type === 'block' && node.fields?.blockType === 'gambar'
+
+/**
+ * Gambar di isi: node `upload` dan blok Gambar. Node yang baru berisi ID (belum di-populate) hanya mengembalikan `id`,
+ * kecuali blok Gambar dengan teks alternatif sendiri. Lebar blok Gambar adalah lebar setelah putar dan potong.
+ */
 export function gambarIsi(isi: IsiDokumen): GambarIsi[] {
   const hasil: GambarIsi[] = []
   jelajah(akar(isi), (node) => {
+    if (blokGambar(node)) {
+      const fields = node.fields!
+      const altSendiri = fields.alt?.trim() || null
+      const nilai = fields.gambar
+      if (nilai && typeof nilai === 'object') {
+        const media = nilai as GambarIsi & { height?: number | null }
+        const lebar =
+          media.width && media.height ? transformasiEdit(fields, { width: media.width, height: media.height }).ukuran.width : media.width
+        hasil.push({ id: media.id, alt: altSendiri ?? media.alt, width: lebar })
+      } else if (nilai !== undefined && nilai !== null) {
+        hasil.push(altSendiri ? { id: nilai as number | string, alt: altSendiri } : { id: nilai as number | string })
+      }
+      return false
+    }
     if (node.type !== 'upload' || node.relationTo !== 'media') return
     const nilai = node.value
     if (nilai && typeof nilai === 'object') {
@@ -151,6 +182,11 @@ export function isiDenganMedia<T extends IsiDokumen>(isi: T, media: Record<strin
     if (node.type === 'upload' && node.relationTo === 'media' && (typeof node.value === 'number' || typeof node.value === 'string')) {
       const doc = media[String(node.value)]
       return doc ? { ...node, value: doc } : node
+    }
+    const idBlok = blokGambar(node) ? node.fields?.gambar : null
+    if (typeof idBlok === 'number' || typeof idBlok === 'string') {
+      const doc = media[String(idBlok)]
+      return doc ? { ...node, fields: { ...node.fields, gambar: doc } } : node
     }
     return Array.isArray(node.children) ? { ...node, children: node.children.map(ganti) } : node
   }

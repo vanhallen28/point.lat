@@ -22,6 +22,7 @@
 | 2026-11-10 | v1.6.0 | Otomasi artikel: AI mengusulkan topik, pemilik menyetujui, AI menulis draf lengkap dengan kartu sampul, pemilik mereview, lalu draf terbit sendiri di slot jadwal pilihan pemilik dan dikabarkan ke mesin pencari. Cron Vercel menjadi enam jadwal terbit dan lima jadwal otomasi sehari (§27, permintaan pemilik) |
 | 2026-12-27 | v1.7.0 | Panel Iklan & Ads seperti contoh pemilik: saklar utama, pixel dan tag Google (Analytics, Tag Manager, Ads), Meta, TikTok, dan platform lain cukup dengan ID, Kode khusus (pengganti Kode sematan), event konversi, verifikasi domain, teks banner persetujuan, Google AdSense, banner sponsor, dan halaman Laporan tayangan, klik, dan konversi yang dihitung situs sendiri (§28, permintaan pemilik) |
 | 2026-12-27 | v1.8.0 | Kalkulator Gaji PNS (`gaji-pns`) sebagai tools ketujuh, terbit lewat migrasi, dan rumus dimuat per kalkulator di browser (permintaan pemilik). Pratinjau langsung yang semula direncanakan untuk v1.8.0 pindah ke versi berikutnya |
+| 2026-12-28 | v1.11.0 | Blok Gambar di isi artikel: tombol Gambar di toolbar editor, keterangan dan teks alternatif per artikel, potong (bebas atau rasio) dan putar per pemakaian lewat URL Cloudinary, ukuran dan posisi kiri/kanan dengan teks mengalir (§30, permintaan pemilik) |
 | 2026-12-27 | v1.10.1 | Artikel hero hanya menawarkan artikel terbit (pemilik sempat memilih draf paket yang judulnya mirip artikel terbit, sehingga mozaik tidak tampil); pratinjau Beranda menampilkan catatan pilihan yang belum terbit dan kotak Pilih artikel hero bila mozaik kosong (§29) |
 | 2026-12-27 | v1.10.0 | Artikel hero beranda bisa diatur: field Artikel hero di blok Mozaik pilihan redaksi memilih kartu paling besar di bawah judul beranda, dan di Pratinjau langsung Beranda kartu itu bisa diklik untuk memilih artikel terbit lain yang langsung tampil di situs (§29, permintaan pemilik) |
 | 2026-12-27 | v1.9.0 | Pratinjau langsung di lima global Tampilan (Beranda, Header, Footer, Newsletter, Iklan & Ads): situs tampil di samping form, ketikan di form langsung terlihat, dan teks di pratinjau bisa diklik lalu diketik; Enter menyimpan dan menerbitkan, jadi perubahan langsung tampil di situs (§29, permintaan pemilik) |
@@ -1106,6 +1107,31 @@ Permintaan pemilik 27 Desember 2026: "tambahkan di sana untuk artikel yang akan 
 - Teks yang kosong di isian (judul cadangan bawaan) tidak bisa diisi dari pratinjau bila tidak tampil; isi lewat form.
 - Banner persetujuan, kotak newsletter samping, dan judul cadangan tidak memakai data isian blok, jadi tidak bertanda.
 - Tanpa dependensi baru (tidak memakai `@payloadcms/live-preview-react`).
+
+## 30. Gambar di isi artikel (v1.11.0)
+
+Permintaan pemilik 28 Desember 2026: "sekarang di dalam artikel editor tambahkan editor gambar di dalam artikel, jadi jika di sebuah artikel ada kebutuhan penambahan gambar di dalam artikel nya sediakan itu". Sebelumnya gambar hanya bisa disisipkan lewat perintah `/` lalu Unggahan, dengan keterangan dari data media. Jawaban pemilik atas pilihan fitur: tombol Gambar di toolbar, keterangan per artikel, potong dan putar manual, atur lebar, dan gambar di kiri atau kanan teks (galeri dan potong rasio tidak dipilih sebagai fitur terpisah; rasio tetap ada sebagai pilihan di editor potong).
+
+### Editor
+
+- **Toolbar tetap** (`FixedToolbarFeature`) di atas editor isi artikel, dengan tombol **Gambar** bertulisan (fitur `TombolGambarFeature`, `src/modules/media/admin/tombolGambar.ts` dan `TombolGambarKlien.tsx`) yang menyisipkan blok `gambar` di posisi kursor (`INSERT_BLOCK_COMMAND`). Blok Gambar juga ada di menu `/` dan menu Blok. Node `upload` lama (Unggahan) tetap dikenali editor dan dirender seperti sebelumnya, supaya isi lama tidak rusak.
+- **Blok `gambar`** (`BlokGambar`, `src/blocks/artikel.ts`), disimpan di JSON Lexical (tanpa tabel dan migrasi):
+  - `gambar` (upload Media, hanya gambar, wajib): pilih dari Media atau unggah baru langsung dari blok.
+  - Editor **Potong dan putar** (`EditorGambar`, field `ui`): pratinjau dari Cloudinary, Putar kiri dan Putar kanan (90 derajat), potong Utuh, Bebas, 16:9, 4:3, 1:1, atau 3:4, kotak potong yang bisa digeser dan ditarik di keempat sudutnya, keyboard (panah menggeser, Shift dan panah mengubah ukuran), ringkasan di `role="status"`, dan Atur ulang. Hasilnya field tersembunyi `putar` (0, 90, 180, 270) dan grup `potong` (`x`, `y`, `lebar`, `tinggi`, relatif 0 sampai 1 terhadap gambar yang sudah diputar). Memutar gambar membuat potongan ulang.
+  - `ukuran` (Penuh, Sedang, Kecil) dan `posisi` (Tengah, Kiri dengan teks di kanan, Kanan dengan teks di kiri), tidak wajib (bawaan Penuh di tengah, juga untuk blok dari API).
+  - `keterangan` dan `alt` khusus artikel ini; kosong berarti keterangan dan teks alternatif dari data media. Kredit media selalu tampil.
+- **Validasi** (`src/modules/media/edit.ts`, fungsi murni): putaran hanya 0, 90, 180, 270 (`putaranSah`), potongan lengkap, di dalam gambar, dan tiap sisi minimal 5% (`masalahPotong`).
+
+### Tampil di situs
+
+- **File asli tidak pernah diubah.** Putar dan potong menjadi segmen transformasi URL sebelum segmen pengiriman (`transformasiEdit` lalu `bangunUrl` opsi `awal`): `a_{putar}` lalu `c_crop,g_north_west,x_,y_,w_,h_` dalam piksel (dihitung dari ukuran asli media, bukan nilai relatif Cloudinary), lalu `c_limit,w_..,f_auto,q_auto`. `propsGambar` opsi `edit` memakai ukuran hasil potongan untuk `width`/`height` (tanpa CLS), dan loader `srcset` tetap hanya mengganti segmen pengiriman.
+- **`GambarBlok`** (`src/components/isi/GambarBlok.tsx`, server component, tanpa JavaScript): `figure` dengan `data-ukuran` dan `data-posisi`. Di layar 40rem ke atas: tengah Penuh 100%, Sedang 75%, Kecil 50% dari kolom teks; kiri atau kanan mengapung dengan lebar 50% (Kecil 35%) dan teks mengalir di sampingnya. Di HP semua gambar selebar kolom. `sizes` mengikuti lebar itu (`lebarGambar`).
+- **Apungan aman**: `.prosa` menjadi `flow-root`, dan semua anak selain paragraf, daftar, kutipan, dan gambar kiri/kanan memulai baris baru di bawah apungan (`clear: both`): subjudul, blok, tabel, slot iklan tengah artikel, dan gambar tengah. Daftar di samping gambar menjadi kotak sendiri supaya butirnya tidak tertimpa.
+- **Panel SEO**: cek alt menghitung blok Gambar (alt artikel bila ada, selain itu alt media; media yang masih berupa ID dimuat seperti node upload), lebarnya lebar setelah potong (`gambarIsi`, `idGambarIsi`, `isiDenganMedia` di `seo/lexical.ts`).
+
+### Tes
+
+- Unit `gambar-isi.test.ts` (transformasi, validasi, rasio, geser, ukuran, URL dan `srcset`, render `GambarBlok`, panel SEO), integrasi `gambar-isi.int.spec.ts` (simpan, terbit, data halaman artikel memuat media blok, penolakan putaran dan potongan tidak sah), E2E `gambar-isi.spec.ts` (artikel explainer E2E berisi blok Gambar Kecil di kanan dengan potongan setengah atas: URL, ukuran, alt, keterangan, mengapung di desktop dan penuh di HP, axe; editor admin: tombol Gambar, pilih media, putar, rasio 1:1, geser keyboard, nilai tersimpan di draf otomatis yang lalu dihapus).
 
 ## Sumber riset
 

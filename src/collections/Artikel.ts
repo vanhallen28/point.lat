@@ -1,8 +1,9 @@
-import { BlocksFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
+import { BlocksFeature, FixedToolbarFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
 import type { CollectionConfig, PayloadRequest } from 'payload'
 
 import { isLoggedIn, publishedOrLoggedIn } from '@/access'
 import { blokArtikel } from '@/blocks/artikel'
+import { TombolGambarFeature } from '@/modules/media/admin/tombolGambar'
 import { faqField, sumberField } from '@/fields/konten'
 import { briefAiField, pakaiDrafAiField, reviewAiField } from '@/fields/reviewAi'
 import { seoField } from '@/fields/seo'
@@ -91,6 +92,9 @@ export const Artikel: CollectionConfig = {
                 features: ({ defaultFeatures }) => [
                   ...defaultFeatures,
                   BlocksFeature({ blocks: blokArtikel }),
+                  // Toolbar tetap di atas editor dengan tombol Gambar (spesifikasi §30).
+                  FixedToolbarFeature(),
+                  TombolGambarFeature(),
                 ],
               }),
             },

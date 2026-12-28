@@ -730,6 +730,22 @@ Bila ada yang salah:
 - Kartu besar tidak berubah setelah dipilih: lihat pesan di bar pratinjau dan isian bertanda merah di form (misalnya daftar Artikel kosong, padahal wajib minimal satu).
 - Build gagal di migrasi `artikel_hero`: lihat log build di Vercel, Deployments. Deploy lama tetap melayani; migrasi diulang otomatis di deploy berikutnya.
 
+## S. Gambar di isi artikel (v1.11.0)
+
+Tanpa migrasi dan tanpa SQL. Setelah deploy Ready:
+
+1. Buka artikel di admin (atau buat baru). Di atas kotak Isi ada toolbar dengan tombol **Gambar**.
+2. Klik di paragraf tempat gambar mau dipasang, tekan **Gambar**. Blok Gambar muncul di bawah kursor.
+3. Tekan **Pilih dari yang sudah ada** untuk memilih dari Media, atau **Buat Baru** untuk mengunggah (isi teks alternatif di form unggah).
+4. Di kotak **Potong dan putar**: putar 90 derajat, pilih rasio atau Bebas, lalu geser dan tarik sudut kotak putih. Kalimat di bawah pratinjau menyebut hasilnya. **Atur ulang** kembali ke gambar utuh.
+5. Atur **Ukuran** dan **Posisi**, isi **Keterangan** atau **Teks alternatif** bila perlu, lalu simpan atau terbitkan seperti biasa. Cek artikelnya di layar lebar (kiri/kanan mengapung) dan di HP (selebar layar).
+
+Bila ada yang salah:
+
+- Kotak potong tidak muncul: gambar belum dipilih, atau data media tidak bisa dimuat (muat ulang halaman admin).
+- Simpan ditolak "Potongan gambar ...": tekan Atur ulang lalu potong lagi.
+- Gambar di situs tidak terpotong: pastikan artikel sudah diterbitkan ulang setelah perubahan, karena potongan dibaca dari versi terbit.
+
 ## Verifikasi
 
 - [ ] Deploy Production terakhir **Ready** dan log build memuat `Lingkungan produksi siap: env dan database cocok.`
@@ -801,6 +817,7 @@ Lalu Docker Desktop boleh di-uninstall dari folder Applications. Bila Docker sud
 
 | Tanggal | Oleh | Catatan |
 |---|---|---|
+| 28 Desember 2026 | Sesi Claude (v1.11.0) | Ditambah bagian S: blok Gambar di isi artikel (tombol toolbar, potong dan putar, ukuran dan posisi, keterangan per artikel). |
 | 27 Desember 2026 | Sesi Claude (v1.10.1) | Bagian R: Artikel hero hanya artikel terbit, catatan draf dan kotak Pilih artikel hero di pratinjau, baris pemecahan masalah mozaik yang tidak tampil. |
 | 27 Desember 2026 | Sesi Claude (v1.10.0) | Ditambah bagian R: Artikel hero beranda lewat form dan lewat Pratinjau langsung, migrasi `artikel_hero` dipasang build, dan pesan galat. |
 | 27 Desember 2026 | Sesi Claude (v1.9.0) | Ditambah bagian Q: membuka pratinjau langsung, mengubah teks di form atau di pratinjau, Beranda langsung terbit, dan pesan galat. |

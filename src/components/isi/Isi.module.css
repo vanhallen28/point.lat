@@ -85,6 +85,60 @@
   border-radius: var(--radius-kontrol);
 }
 
+/*
+ * Blok Gambar (spesifikasi §30): ukuran dan posisi berlaku di layar 40rem ke atas; di HP semua gambar selebar kolom.
+ * Gambar di kiri atau kanan mengapung dengan teks di sampingnya. Subjudul, blok, tabel, slot iklan, dan gambar tengah
+ * memulai baris baru di bawah gambar yang mengapung, dan `.prosa` membungkus apungan terakhir (flow-root).
+ */
+.prosa {
+  display: flow-root;
+}
+
+.prosa > :not(p, ul, ol, blockquote, [data-posisi='kiri'], [data-posisi='kanan']) {
+  clear: both;
+}
+
+@media (min-width: 40rem) {
+  .gambar[data-posisi='tengah'] {
+    margin-inline: auto;
+  }
+
+  .gambar[data-posisi='tengah'][data-ukuran='sedang'] {
+    width: 75%;
+  }
+
+  .gambar[data-posisi='tengah'][data-ukuran='kecil'] {
+    width: 50%;
+  }
+
+  .gambar[data-posisi='kiri'],
+  .gambar[data-posisi='kanan'] {
+    width: 50%;
+    margin-top: 0.3em;
+    margin-bottom: var(--ruang-4);
+  }
+
+  .gambar[data-posisi='kiri'][data-ukuran='kecil'],
+  .gambar[data-posisi='kanan'][data-ukuran='kecil'] {
+    width: 35%;
+  }
+
+  .gambar[data-posisi='kiri'] {
+    float: left;
+    margin-right: var(--ruang-6);
+  }
+
+  .gambar[data-posisi='kanan'] {
+    float: right;
+    margin-left: var(--ruang-6);
+  }
+
+  /* Daftar di samping gambar mengapung menjadi kotak sendiri, supaya butirnya tidak tertimpa gambar di kiri. */
+  .prosa > :is(ul, ol) {
+    display: flow-root;
+  }
+}
+
 .keterangan {
   margin-top: var(--ruang-2);
   color: var(--teks-sekunder);

@@ -79,7 +79,7 @@ export function bangunUrl(
   cloudName: string,
   publicId: string,
   preset: Preset = 'asli',
-  opsi: { lebar?: number } = {},
+  opsi: { lebar?: number; awal?: string | null } = {},
 ): string {
   if (isPresetVideo(preset)) {
     const { format } = VIDEO[preset]
@@ -90,7 +90,8 @@ export function bangunUrl(
     return `${asal(cloudName, 'video')}/${transformasi}/${publicId}.${format}`
   }
   const kirim = segmenKirim({ lebar: opsi.lebar, format: true })
-  return [asal(cloudName, 'gambar'), POTONGAN_GAMBAR[preset], kirim, publicId].filter(Boolean).join('/')
+  // `awal`: putar dan potong per pemakaian (`transformasiEdit` di edit.ts), sebelum potongan preset dan pengiriman.
+  return [asal(cloudName, 'gambar'), opsi.awal, POTONGAN_GAMBAR[preset], kirim, publicId].filter(Boolean).join('/')
 }
 
 const POLA_KIRIM = /\/(?:c_limit,w_\d+,)?(f_auto,)?q_(?:auto|\d+)\//

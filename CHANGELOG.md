@@ -8,6 +8,18 @@ Setiap pembaruan yang dikirim ke pemilik punya nomor versi `vX.Y.Z`, dipakai di 
 
 Versi yang terpasang di komputer: jalankan `git describe --tags` di folder proyek. Versi yang jalan di Vercel: lihat commit deploy di Deployments, sama dengan commit tag versinya.
 
+## v1.11.0 (28 Desember 2026)
+
+**Gambar di dalam artikel** sekarang punya editor sendiri.
+
+- **Tombol Gambar** ada di toolbar atas editor isi artikel. Klik di tempat gambar mau dipasang, tekan **Gambar**, lalu pilih dari Media (**Pilih dari yang sudah ada**) atau unggah file baru (**Buat Baru**). Blok Gambar juga bisa dipanggil dengan mengetik `/`.
+- **Potong dan putar**: setelah gambar dipilih, muncul pratinjau dengan tombol **Putar kiri** dan **Putar kanan**, pilihan potong **Utuh**, **Bebas**, **16:9**, **4:3**, **1:1**, atau **3:4**, dan kotak potong yang bisa digeser atau ditarik dari sudutnya. Lewat keyboard: panah untuk menggeser, Shift dan panah untuk mengubah ukuran. **Atur ulang** mengembalikan gambar utuh. File asli di Media tidak berubah, jadi gambar yang sama tetap bisa dipakai utuh di tempat lain.
+- **Ukuran dan posisi**: Penuh, Sedang, atau Kecil, di tengah, kiri (teks di kanan), atau kanan (teks di kiri). Di HP semua gambar tetap selebar layar supaya mudah dilihat.
+- **Keterangan dan teks alternatif per artikel**: isi kalau mau berbeda dari data media; kalau kosong, yang dipakai data media. Kredit foto tetap tampil.
+- Panel SEO ikut memeriksa teks alternatif gambar di blok ini.
+- Gambar yang dulu disisipkan lewat `/` lalu Unggahan tetap tampil seperti biasa.
+- Tanpa migrasi database dan tanpa dependensi baru.
+
 ## v1.10.1 (27 Desember 2026)
 
 Perbaikan **Artikel hero**: kartu besar tidak tampil karena artikel yang terpilih masih draf.

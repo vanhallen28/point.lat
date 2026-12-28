@@ -13,6 +13,7 @@ import {
   ADMIN_E2E,
   ADS_TXT_E2E,
   blok,
+  GAMBAR_ISI_E2E,
   gambar,
   h2,
   AKHIR_CONTOH,
@@ -186,7 +187,12 @@ const explainer = await payload.create({
       { poin: 'TER adalah tarif efektif rata-rata untuk memotong PPh 21 setiap bulan.' },
       { poin: 'Di bulan Desember pajak setahun dihitung ulang dengan tarif Pasal 17.' },
     ],
-    isi: isi(p('TER membuat potongan bulanan lebih sederhana: satu persentase dikalikan penghasilan bruto sebulan.')),
+    // Blok Gambar (spesifikasi §30): kecil di kanan teks, dipotong setengah atas, keterangan dan alt khusus artikel.
+    isi: isi(
+      p('TER membuat potongan bulanan lebih sederhana: satu persentase dikalikan penghasilan bruto sebulan.'),
+      blok({ blockType: 'gambar', ...GAMBAR_ISI_E2E, gambar: slip.id }),
+      p('Persentasenya dibaca dari tabel kategori A, B, atau C sesuai status PTKP di slip gajimu.'),
+    ),
   },
 })
 

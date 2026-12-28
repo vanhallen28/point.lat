@@ -3290,6 +3290,42 @@ export interface TaskSchedulePublish {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "BlokGambar".
+ */
+export interface BlokGambar {
+  /**
+   * Pilih dari Media atau unggah gambar baru. Untuk ukuran Penuh, minimal 1200px lebarnya.
+   */
+  gambar: number | Media;
+  putar?: number | null;
+  potong?: {
+    x?: number | null;
+    y?: number | null;
+    lebar?: number | null;
+    tinggi?: number | null;
+  };
+  /**
+   * Di HP semua gambar selebar layar.
+   */
+  ukuran?: ('penuh' | 'sedang' | 'kecil') | null;
+  /**
+   * Kiri atau kanan: gambar Penuh dan Sedang sama-sama setengah lebar teks.
+   */
+  posisi?: ('tengah' | 'kiri' | 'kanan') | null;
+  /**
+   * Tampil di bawah gambar di artikel ini. Kosong: keterangan dari data media. Kredit media tetap tampil.
+   */
+  keterangan?: string | null;
+  /**
+   * Untuk pembaca layar dan mesin pencari, khusus di artikel ini. Kosong: teks alternatif dari data media.
+   */
+  alt?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'gambar';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "BlokCallout".
  */
 export interface BlokCallout {

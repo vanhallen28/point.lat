@@ -10,9 +10,10 @@ import type { SlotSiap } from '@/modules/iklan/tipe'
 import { mediaTampil } from '@/modules/konten/artikel'
 import { hrefDokumen } from '@/modules/konten/isi'
 import type { IsiDokumen } from '@/modules/seo/lexical'
-import type { BlokCallout, BlokEmbedTool, BlokEmbedVideo, BlokTabelPerbandingan, Media } from '@/payload-types'
+import type { BlokCallout, BlokEmbedTool, BlokEmbedVideo, BlokGambar, BlokTabelPerbandingan, Media } from '@/payload-types'
 
 import { Callout } from './Callout'
+import { GambarBlok } from './GambarBlok'
 import { GambarIsi } from './GambarIsi'
 import gaya from './Isi.module.css'
 import { KartuTool } from './KartuTool'
@@ -64,6 +65,7 @@ function konverter(cloudName: string): JSXConvertersFunction {
       )
     },
     blocks: {
+      gambar: ({ node }: { node: { fields: BlokGambar } }) => <GambarBlok blok={node.fields} cloudName={cloudName} />,
       callout: ({ node }: { node: { fields: BlokCallout } }) => <Callout blok={node.fields} />,
       tabelPerbandingan: ({ node }: { node: { fields: BlokTabelPerbandingan } }) => <TabelPerbandingan blok={node.fields} />,
       embedTool: ({ node }: { node: { fields: BlokEmbedTool } }) => <KartuTool tool={node.fields.tool} />,

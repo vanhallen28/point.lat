@@ -154,3 +154,14 @@ export const USULAN_E2E = [
   { judul: 'Cara menghitung pajak freelancer', kataKunci: 'pajak freelancer', alasan: 'Banyak pekerja lepas bingung menghitung PPh atas honor.' },
   { judul: 'Tabungan pensiun untuk pekerja muda', kataKunci: 'tabungan pensiun pekerja muda', alasan: 'Pencarian naik menjelang akhir tahun.' },
 ] as const
+
+/** Blok Gambar di artikel explainer E2E (spesifikasi §30), dibaca `gambar-isi.spec.ts`. */
+export const GAMBAR_ISI_E2E = {
+  putar: 0,
+  potong: { x: 0, y: 0, lebar: 1, tinggi: 0.5 },
+  ukuran: 'kecil',
+  posisi: 'kanan',
+  keterangan: 'Bagian atas slip gaji',
+  alt: 'Bagian atas slip gaji dengan nama dan gaji pokok',
+} as const
+
