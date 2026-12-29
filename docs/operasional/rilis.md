@@ -746,6 +746,22 @@ Bila ada yang salah:
 - Simpan ditolak "Potongan gambar ...": tekan Atur ulang lalu potong lagi.
 - Gambar di situs tidak terpotong: pastikan artikel sudah diterbitkan ulang setelah perubahan, karena potongan dibaca dari versi terbit.
 
+## T. Editor isi artikel bergaya Aliya Syifaa (v1.12.0)
+
+Tanpa migrasi dan tanpa SQL. Isi artikel disimpan dengan cara yang sama, jadi artikel lama dan yang sudah terbit tidak perlu disentuh. Setelah deploy Ready:
+
+1. Buka satu artikel terbit di admin. Isinya tampil seperti biasa di kartu editor baru, dengan toolbar satu baris di atasnya. Tutup tanpa menyimpan bila tidak ada yang diubah.
+2. Buat artikel baru. Ketik satu kalimat, tekan **H2**. Ketik paragraf, pilih sebagian teks, tekan **Tebal**.
+3. Pilih teks lain, tekan **Tautan internal**, cari judul artikel terbit, pilih. Teks menjadi tautan dan pesan "Tautan ke ... dipasang." muncul di bawah toolbar.
+4. Tekan **Pratinjau**: isi tampil seperti di situs. Tekan **Berdampingan**: tulis di kiri, pratinjau di kanan ikut berubah saat mengetik. Tekan **Tulis** untuk kembali.
+5. Tekan **Gambar** dan cek blok Gambar masih bisa dipotong dan diputar seperti bagian S. Hapus draf uji ini.
+
+Bila ada yang salah:
+
+- Toolbar tidak muncul atau editor kosong: muat ulang halaman admin (cache browser masih memegang skrip admin lama).
+- Tautan internal "Daftar tidak bisa dimuat": sesi admin habis, masuk lagi.
+- Pratinjau tidak menampilkan gambar: gambar media belum selesai diunggah atau data media tidak bisa dimuat; simpan dulu lalu buka Pratinjau lagi.
+
 ## Verifikasi
 
 - [ ] Deploy Production terakhir **Ready** dan log build memuat `Lingkungan produksi siap: env dan database cocok.`
@@ -817,6 +833,7 @@ Lalu Docker Desktop boleh di-uninstall dari folder Applications. Bila Docker sud
 
 | Tanggal | Oleh | Catatan |
 |---|---|---|
+| 29 Desember 2026 | Sesi Claude (v1.12.0) | Ditambah bagian T: editor isi artikel bergaya Aliya Syifaa (toolbar, Tautan internal, Tulis, Pratinjau, Berdampingan), cek artikel lama tetap utuh. |
 | 28 Desember 2026 | Sesi Claude (v1.11.0) | Ditambah bagian S: blok Gambar di isi artikel (tombol toolbar, potong dan putar, ukuran dan posisi, keterangan per artikel). |
 | 27 Desember 2026 | Sesi Claude (v1.10.1) | Bagian R: Artikel hero hanya artikel terbit, catatan draf dan kotak Pilih artikel hero di pratinjau, baris pemecahan masalah mozaik yang tidak tampil. |
 | 27 Desember 2026 | Sesi Claude (v1.10.0) | Ditambah bagian R: Artikel hero beranda lewat form dan lewat Pratinjau langsung, migrasi `artikel_hero` dipasang build, dan pesan galat. |

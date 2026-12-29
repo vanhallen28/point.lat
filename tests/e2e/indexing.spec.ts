@@ -43,7 +43,8 @@ test('admin: status pemasangan, peringatan Indexing API, dan kolom status indeks
   await expect(tautan).toBeFocused()
   expect(await tautan.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe('solid')
 
-  await page.goto('/admin/collections/artikel')
+  // Dicari lewat judul: spec editor yang berjalan bersamaan membuat draf otomatis yang bisa menggeser halaman pertama daftar.
+  await page.goto(`/admin/collections/artikel?search=${encodeURIComponent(JUDUL_PANDUAN)}`)
   await expect(page.getByRole('columnheader', { name: 'Status indeks' })).toBeVisible()
   await expect(page.getByRole('row').filter({ hasText: JUDUL_PANDUAN })).toContainText('Belum dicek')
 })

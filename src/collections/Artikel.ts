@@ -1,9 +1,9 @@
-import { BlocksFeature, FixedToolbarFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
+import { BlocksFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
 import type { CollectionConfig, PayloadRequest } from 'payload'
 
 import { isLoggedIn, publishedOrLoggedIn } from '@/access'
 import { blokArtikel } from '@/blocks/artikel'
-import { TombolGambarFeature } from '@/modules/media/admin/tombolGambar'
+import { EditorArtikelFeature } from '@/modules/editor/fitur'
 import { faqField, sumberField } from '@/fields/konten'
 import { briefAiField, pakaiDrafAiField, reviewAiField } from '@/fields/reviewAi'
 import { seoField } from '@/fields/seo'
@@ -89,12 +89,14 @@ export const Artikel: CollectionConfig = {
               type: 'richText',
               required: true,
               editor: lexicalEditor({
+                admin: {
+                  placeholder: 'Mulai dengan paragraf pembuka yang langsung menjawab pertanyaan pembaca. Ketik ## lalu spasi untuk subjudul.',
+                },
                 features: ({ defaultFeatures }) => [
                   ...defaultFeatures,
                   BlocksFeature({ blocks: blokArtikel }),
-                  // Toolbar tetap di atas editor dengan tombol Gambar (spesifikasi §30).
-                  FixedToolbarFeature(),
-                  TombolGambarFeature(),
+                  // Toolbar bergaya CMS Aliya Syifaa dengan tombol Gambar, Tulis/Pratinjau/Berdampingan (spesifikasi §31).
+                  EditorArtikelFeature(),
                 ],
               }),
             },

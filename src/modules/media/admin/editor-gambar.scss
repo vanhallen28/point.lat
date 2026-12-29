@@ -141,14 +141,3 @@
   color: var(--theme-elevation-650);
   font-size: 0.8125rem;
 }
-
-// Tombol Gambar di toolbar atas editor isi artikel: ikon dengan label teks.
-.tombol-gambar-isi {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  padding-inline: 0.25rem;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  white-space: nowrap;
-}

@@ -22,6 +22,7 @@
 | 2026-11-10 | v1.6.0 | Otomasi artikel: AI mengusulkan topik, pemilik menyetujui, AI menulis draf lengkap dengan kartu sampul, pemilik mereview, lalu draf terbit sendiri di slot jadwal pilihan pemilik dan dikabarkan ke mesin pencari. Cron Vercel menjadi enam jadwal terbit dan lima jadwal otomasi sehari (§27, permintaan pemilik) |
 | 2026-12-27 | v1.7.0 | Panel Iklan & Ads seperti contoh pemilik: saklar utama, pixel dan tag Google (Analytics, Tag Manager, Ads), Meta, TikTok, dan platform lain cukup dengan ID, Kode khusus (pengganti Kode sematan), event konversi, verifikasi domain, teks banner persetujuan, Google AdSense, banner sponsor, dan halaman Laporan tayangan, klik, dan konversi yang dihitung situs sendiri (§28, permintaan pemilik) |
 | 2026-12-27 | v1.8.0 | Kalkulator Gaji PNS (`gaji-pns`) sebagai tools ketujuh, terbit lewat migrasi, dan rumus dimuat per kalkulator di browser (permintaan pemilik). Pratinjau langsung yang semula direncanakan untuk v1.8.0 pindah ke versi berikutnya |
+| 2026-12-29 | v1.12.0 | Editor isi artikel bergaya CMS Aliya Syifaa: toolbar satu baris (H2, H3, tebal, miring, daftar, kutipan, catatan, kartu kalkulator, tabel, video, tautan, Tautan internal, Gambar), pilihan Tulis, Pratinjau, Berdampingan dengan pratinjau seperti di situs, dan Panduan menulis; penyimpanan isi tidak berubah, jadi artikel lama dan terbit tidak tersentuh (§31, permintaan pemilik) |
 | 2026-12-28 | v1.11.0 | Blok Gambar di isi artikel: tombol Gambar di toolbar editor, keterangan dan teks alternatif per artikel, potong (bebas atau rasio) dan putar per pemakaian lewat URL Cloudinary, ukuran dan posisi kiri/kanan dengan teks mengalir (§30, permintaan pemilik) |
 | 2026-12-27 | v1.10.1 | Artikel hero hanya menawarkan artikel terbit (pemilik sempat memilih draf paket yang judulnya mirip artikel terbit, sehingga mozaik tidak tampil); pratinjau Beranda menampilkan catatan pilihan yang belum terbit dan kotak Pilih artikel hero bila mozaik kosong (§29) |
 | 2026-12-27 | v1.10.0 | Artikel hero beranda bisa diatur: field Artikel hero di blok Mozaik pilihan redaksi memilih kartu paling besar di bawah judul beranda, dan di Pratinjau langsung Beranda kartu itu bisa diklik untuk memilih artikel terbit lain yang langsung tampil di situs (§29, permintaan pemilik) |
@@ -1114,7 +1115,7 @@ Permintaan pemilik 28 Desember 2026: "sekarang di dalam artikel editor tambahkan
 
 ### Editor
 
-- **Toolbar tetap** (`FixedToolbarFeature`) di atas editor isi artikel, dengan tombol **Gambar** bertulisan (fitur `TombolGambarFeature`, `src/modules/media/admin/tombolGambar.ts` dan `TombolGambarKlien.tsx`) yang menyisipkan blok `gambar` di posisi kursor (`INSERT_BLOCK_COMMAND`). Blok Gambar juga ada di menu `/` dan menu Blok. Node `upload` lama (Unggahan) tetap dikenali editor dan dirender seperti sebelumnya, supaya isi lama tidak rusak.
+- **Tombol Gambar** bertulisan di toolbar editor isi artikel menyisipkan blok `gambar` di posisi kursor (`INSERT_BLOCK_COMMAND`). Di v1.11.0 tombol ini ada di toolbar tetap Payload (`FixedToolbarFeature` + `TombolGambarFeature`); sejak v1.12.0 ada di toolbar editor bergaya Aliya Syifaa (§31), dengan perilaku yang sama. Blok Gambar juga ada di menu `/` dan menu Blok. Node `upload` lama (Unggahan) tetap dikenali editor dan dirender seperti sebelumnya, supaya isi lama tidak rusak.
 - **Blok `gambar`** (`BlokGambar`, `src/blocks/artikel.ts`), disimpan di JSON Lexical (tanpa tabel dan migrasi):
   - `gambar` (upload Media, hanya gambar, wajib): pilih dari Media atau unggah baru langsung dari blok.
   - Editor **Potong dan putar** (`EditorGambar`, field `ui`): pratinjau dari Cloudinary, Putar kiri dan Putar kanan (90 derajat), potong Utuh, Bebas, 16:9, 4:3, 1:1, atau 3:4, kotak potong yang bisa digeser dan ditarik di keempat sudutnya, keyboard (panah menggeser, Shift dan panah mengubah ukuran), ringkasan di `role="status"`, dan Atur ulang. Hasilnya field tersembunyi `putar` (0, 90, 180, 270) dan grup `potong` (`x`, `y`, `lebar`, `tinggi`, relatif 0 sampai 1 terhadap gambar yang sudah diputar). Memutar gambar membuat potongan ulang.
@@ -1132,6 +1133,37 @@ Permintaan pemilik 28 Desember 2026: "sekarang di dalam artikel editor tambahkan
 ### Tes
 
 - Unit `gambar-isi.test.ts` (transformasi, validasi, rasio, geser, ukuran, URL dan `srcset`, render `GambarBlok`, panel SEO), integrasi `gambar-isi.int.spec.ts` (simpan, terbit, data halaman artikel memuat media blok, penolakan putaran dan potongan tidak sah), E2E `gambar-isi.spec.ts` (artikel explainer E2E berisi blok Gambar Kecil di kanan dengan potongan setengah atas: URL, ukuran, alt, keterangan, mengapung di desktop dan penuh di HP, axe; editor admin: tombol Gambar, pilih media, putar, rasio 1:1, geser keyboard, nilai tersimpan di draf otomatis yang lalu dihapus).
+
+## 31. Editor isi artikel bergaya Aliya Syifaa (v1.12.0)
+
+Permintaan pemilik 29 Desember 2026, dengan tangkapan layar editor artikel CMS aliyasyifaa.com: "saya ingin editor sama persis dengan yang di cms aliya syifaa", lalu dipertegas: "jangan sampe ada pengaruh ke artikel yang sudah dibuat atau terbit, hanya tampilan dan preview nya saja lebih dimaksimalkan seperti aliyasyifaa, fungsi didalam artikel bisa masukan gambar tetap dipertahankan". CMS Aliya Syifaa tidak bisa dibaca dari sesi Claude (repo-nya tidak terhubung dan admin-nya butuh login pemilik), jadi rujukannya tangkapan layar itu: kartu editor dengan toolbar satu baris (H2, H3 | B, I | daftar berbutir, daftar bernomor, kutipan, catatan, kartu | tautan, Tautan internal, Gambar), baris kedua dengan pilihan Tulis, Pratinjau, Berdampingan dan tombol bantuan.
+
+### Keputusan
+
+- **Penyimpanan tidak berubah.** Isi artikel tetap JSON Lexical dengan node dan blok yang sama (heading, list, quote, link, blok `callout`, `embedTool`, `tabelPerbandingan`, `embedVideo`, `gambar`, node `upload` lama). Editor Aliya menulis markdown; di point. markdown hanya cara mengetik (pintasan Lexical), bukan format simpanan. Jadi artikel yang sudah dibuat atau terbit tidak tersentuh: tanpa migrasi, tanpa SQL, tanpa dependensi baru.
+- **Hanya tampilan editor dan pratinjau yang berubah**, lewat satu fitur Lexical `EditorArtikelFeature` (`src/modules/editor/fitur.ts`, fitur server yang menunjuk `admin/FiturEditorKlien.tsx`) yang memasang dua plugin: toolbar di atas bidang tulis (`aboveContainer`) dan panel pratinjau di bawahnya (`belowContainer`). Toolbar tetap Payload dan tombol Gambar lama (`TombolGambarFeature`) dilepas; toolbar melayang Payload saat teks dipilih tetap ada.
+- Warna mengikuti tema ruang redaksi (terang dan gelap), bukan warna Aliya.
+
+### Toolbar (`admin/ToolbarArtikel.tsx`)
+
+- `role="toolbar"` "Format isi artikel", tombol ikon 40 px dengan `aria-label`, `title`, dan `aria-pressed` untuk keadaan aktif (dibaca dari pilihan editor lewat `registerUpdateListener`). Tombol tidak mengambil fokus dari bidang tulis (`onMouseDown` dicegah), jadi pilihan teks tetap.
+- Kelompok: **Subjudul H2**, **Subjudul H3** (klik lagi kembali ke paragraf) | **Tebal**, **Miring** | **Daftar berbutir**, **Daftar bernomor**, **Kutipan**, **Catatan (info, tips, peringatan)** (blok `callout`), **Kartu kalkulator** (`embedTool`, padanan ikon kartu Aliya), **Tabel perbandingan**, **Video** | **Tautan** (jendela tautan Payload; tanpa teks terpilih muncul pesan "Pilih teks dulu, lalu tekan Tautan."), **Tautan internal**, **Gambar** (blok `gambar` §30).
+- **Tautan internal** (`admin/DialogTautanInternal.tsx`): dialog bawaan dengan pencarian artikel terbit dan kalkulator (REST, jeda 250 ms; kalkulator dicari lewat field `nama`). Memilih tujuan memasang tautan internal Payload (`linkType: 'internal'`, `doc: { relationTo, value }`) pada teks terpilih; tanpa teks terpilih judul tujuan yang disisipkan. Pilihan teks disimpan saat dialog dibuka dan dikembalikan sebelum tautan dipasang. Hasil diumumkan di `role="status"`.
+- Baris kedua: grup **Tampilan editor** (Tulis, Pratinjau, Berdampingan, tombol `aria-pressed`) dan tombol **Panduan menulis** (`aria-expanded`) yang membuka daftar pintasan: `##`/`###` lalu spasi, `-`, `1.`, `>`, `**teks**`, `*teks*`, Ctrl atau Cmd dengan B dan I, dan `/` untuk semua blok.
+- Pilihan tampilan disimpan per editor (`admin/tampilan.ts`, `useSyncExternalStore`). Berdampingan diingat di browser itu (`localStorage` `point:tampilan-editor`, dibungkus try/catch); Pratinjau tidak diingat, jadi membuka artikel selalu bisa langsung menulis.
+- Kartu editor (`admin/editor-artikel.scss`): bingkai membulat, toolbar lengket di bawah kontrol dokumen (`--doc-controls-height`), bidang tulis minimal 28rem, placeholder editor: "Mulai dengan paragraf pembuka yang langsung menjawab pertanyaan pembaca. Ketik ## lalu spasi untuk subjudul."
+
+### Pratinjau (`admin/PanelPratinjau.tsx`)
+
+- Tampil di mode Pratinjau (bidang tulis disembunyikan) dan Berdampingan (dua kolom: tulis di kiri, pratinjau di kanan yang lengket dan bisa digulir sendiri; di bawah 1024 px bertumpuk). Wilayah `aria-label="Pratinjau isi artikel"`, bisa difokus untuk digulir dengan keyboard, dengan catatan "Pratinjau, seperti di situs. Belum tersimpan sampai kamu menyimpan."
+- Digambar dengan komponen situs yang sama dengan halaman artikel: judul H1 (dari isian Judul), `KotakIntinya` (poin Intinya), gambar utama dengan keterangan, dan `IsiArtikel` untuk isi, memakai token `tokens.css` dan huruf Archivo. Di kolom Berdampingan judul H1 diperkecil.
+- Isi diambil dari state editor (jeda 300 ms setelah ketikan), jadi belum perlu disimpan. Relasi yang masih berupa ID dimuat lewat REST dengan sesi admin: media (gambar utama, blok Gambar, node upload), kalkulator, video, dan tujuan tautan internal (artikel, pilar, halaman, kalkulator, video, penulis) supaya tautan internal punya alamat seperti di situs. Fungsi murni di `src/modules/editor/pratinjau.ts` (`kebutuhanPratinjau`, `isiTerisi` yang menyalin tanpa mengubah state editor, `cloudNameDari`, `poinIntinya`).
+- Tautan di pratinjau tidak dijalankan (klik ditahan).
+
+### Tes
+
+- Unit `editor-artikel.test.ts` (kebutuhan relasi termasuk tautan internal, pengisian relasi tanpa mengubah isi asli, cloud name, poin Intinya).
+- E2E `editor-artikel.spec.ts` (placeholder, H2, Tebal, Tautan internal ke artikel terbit, Panduan menulis, axe toolbar; Pratinjau: bidang tulis tersembunyi, H1, H2, tebal, tautan, axe; Berdampingan: pratinjau di kanan, axe, mengikuti ketikan; Tulis menyembunyikan pratinjau; draf otomatis dihapus). E2E `gambar-isi.spec.ts` memakai tombol Gambar di toolbar baru.
 
 ## Sumber riset
 

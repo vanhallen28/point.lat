@@ -8,6 +8,18 @@ Setiap pembaruan yang dikirim ke pemilik punya nomor versi `vX.Y.Z`, dipakai di 
 
 Versi yang terpasang di komputer: jalankan `git describe --tags` di folder proyek. Versi yang jalan di Vercel: lihat commit deploy di Deployments, sama dengan commit tag versinya.
 
+## v1.12.0 (29 Desember 2026)
+
+**Editor isi artikel bergaya CMS Aliya Syifaa.** Yang berubah hanya tampilan editor dan pratinjaunya. Cara isi artikel disimpan tetap sama, jadi artikel yang sudah dibuat atau sudah terbit tidak berubah sama sekali.
+
+- **Toolbar satu baris** di atas editor, dalam kartu seperti di Aliya Syifaa: **H2**, **H3**, **Tebal**, **Miring**, **Daftar berbutir**, **Daftar bernomor**, **Kutipan**, **Catatan** (info, tips, peringatan), **Kartu kalkulator**, **Tabel perbandingan**, **Video**, **Tautan**, **Tautan internal**, dan **Gambar**. Tombol yang sedang aktif (misalnya H2 atau Tebal di posisi kursor) tampil tertekan.
+- **Tautan internal**: pilih teks, tekan **Tautan internal**, cari judul artikel terbit atau kalkulator, lalu pilih. Teks langsung menjadi tautan ke halaman itu. Tanpa teks terpilih, judul tujuannya yang disisipkan.
+- **Tulis, Pratinjau, Berdampingan** di baris kedua. **Pratinjau** menampilkan isi seperti di situs (judul, Intinya, gambar utama, isi dengan blok dan tautannya) tanpa perlu menyimpan dulu. **Berdampingan** membagi dua: menulis di kiri, hasilnya langsung terlihat di kanan. Pilihan Berdampingan diingat di browser itu.
+- **Panduan menulis** (tombol tanda seru di kanan) berisi pintasan ketik, misalnya `##` lalu spasi untuk subjudul dan `-` lalu spasi untuk daftar.
+- **Tombol Gambar tetap ada** dan bekerja sama seperti v1.11.0: potong, putar, ukuran, posisi kiri atau kanan, keterangan dan teks alternatif per artikel.
+- Warna mengikuti tema ruang redaksi point., terang maupun gelap.
+- Tanpa migrasi database, tanpa SQL, dan tanpa dependensi baru.
+
 ## v1.11.0 (28 Desember 2026)
 
 **Gambar di dalam artikel** sekarang punya editor sendiri.

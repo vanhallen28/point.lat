@@ -55,7 +55,7 @@ test('editor artikel: tombol Gambar di toolbar menyisipkan blok Gambar; putar, p
     await page.goto('/admin/collections/artikel/create')
     const editor = page.locator('.field-type.rich-text-lexical').first()
     await editor.locator('[contenteditable="true"]').first().click()
-    await editor.locator('.fixed-toolbar').getByRole('button', { name: 'Gambar', exact: true }).click()
+    await editor.getByRole('toolbar', { name: 'Format isi artikel' }).getByRole('button', { name: 'Gambar', exact: true }).click()
     await expect(editor.getByText('Pilih gambar dulu, lalu potong atau putar di sini.')).toBeVisible()
 
     await editor.getByRole('button', { name: 'Pilih dari yang sudah ada' }).click()
